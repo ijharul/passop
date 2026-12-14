@@ -1,144 +1,80 @@
-# 🛡️ VaultX – Production-Ready Password Manager
+# VaultX — Zero-Knowledge Password Manager
 
-VaultX is a secure, full-stack password manager built with the MERN stack.  
-It follows a **zero-knowledge approach** where all sensitive data is encrypted on the client side before being stored, ensuring user secrets remain private.
+[![Live Demo](https://img.shields.io/badge/Live_Demo-passop--flame.vercel.app-141413?style=flat-square&logo=vercel&logoColor=white)](https://passop-flame.vercel.app)
+[![Stack](https://img.shields.io/badge/Stack-MERN_%7C_JWT_%7C_OAuth_2.0_%7C_bcrypt-D94826?style=flat-square)](https://github.com/ijharul/passop)
 
----
+**VaultX** is a security-focused full-stack password manager built with the MERN stack. Credentials are encrypted client-side before leaving the browser so the server never handles plain-text secrets.
 
-## 🌐 Live Demo
-
-- **Frontend (Vercel)**: https://passop-flame.vercel.app  
-- **Backend (Render)**: https://passop-8ewz.onrender.com  
+**Live Application:** [passop-flame.vercel.app](https://passop-flame.vercel.app)
 
 ---
 
-## ✨ Key Features
+## Security & Features
 
-### 🔐 Security First
-- **Client-Side Encryption**: All passwords are encrypted in the browser before being sent to the backend  
-- **Zero-Knowledge Design**: Server never sees plain-text passwords  
-- **Password Hashing**: User authentication secured using bcrypt  
-- **JWT Authentication**: Secure session handling  
-
-### 🛡️ Protection & Safety
-- **Auto-Lock System**: Vault locks after **60 seconds of inactivity**  
-- **Breach Detection**: Checks compromised credentials using HaveIBeenPwned API  
-- **Strong Password Generator**: Create secure passwords instantly  
-
-### 🔑 Authentication
-- **Email + Password Login**
-- **Google OAuth 2.0 Sign-In**
-- **Secure Password Reset via Email (Nodemailer)**
-
-### 🎨 User Experience
-- Clean **SaaS-style dashboard UI**
-- Smooth animations using **Framer Motion**
-- Fully responsive across devices
+- **Zero-Knowledge Client-Side Encryption:** Sensitive credentials are encrypted in the browser prior to API submission.
+- **Authentication & Access Security:** Email/password auth with `bcrypt` hashing, JWT sessions, Google OAuth 2.0 sign-in, and secure email password reset via Nodemailer.
+- **Session Auto-Lock:** Automatically locks the active vault after 60 seconds of inactivity.
+- **Credential Hygiene:** Built-in strong password generator and breach detection checks via the HaveIBeenPwned API.
 
 ---
 
-## ⚙️ Tech Stack
+## Tech Stack
 
-**Frontend**
-- React (Vite)
-- Tailwind CSS
-- Framer Motion
-- Lucide Icons
-
-**Backend**
-- Node.js
-- Express.js
-- JWT Authentication
-- Bcrypt
-- Nodemailer
-
-**Database**
-- MongoDB Atlas
-
-**Deployment**
-- Vercel (Frontend)
-- Render (Backend)
+| Layer | Technologies |
+| :--- | :--- |
+| **Frontend** | React.js (Vite), Tailwind CSS, Framer Motion, Lucide Icons |
+| **Backend** | Node.js, Express.js, JWT, bcrypt, Nodemailer |
+| **Database** | MongoDB Atlas |
+| **Hosting** | Vercel (Frontend), Render (Backend) |
 
 ---
 
-## 📁 Project Structure
+## Project Structure
 
-```
+```text
 passop/
-├── src/                  # Frontend (React)
-│   ├── components/
-│   └── App.jsx
-├── backend/              # Backend (Express)
-│   ├── routes/
-│   ├── controllers/
-│   ├── services/
-│   └── utils/
+├── src/             # React frontend (components, views)
+├── backend/         # Express API (routes, controllers, services, utils)
 └── vercel.json
 ```
 
 ---
 
-## 🔧 Environment Variables
+## Environment Variables
 
-### Frontend (.env)
-- `VITE_API_URL`
-- `VITE_GOOGLE_CLIENT_ID`
+- **Frontend (`.env`):** `VITE_API_URL`, `VITE_GOOGLE_CLIENT_ID`
+- **Backend (`backend/.env`):** `MONGO_URI`, `JWT_SECRET`, `GMAIL_USER`, `GMAIL_APP_PASSWORD`, `FRONTEND_URL`
 
-### Backend (.env)
-- `MONGO_URI`
-- `JWT_SECRET`
-- `GMAIL_USER`
-- `GMAIL_APP_PASSWORD`
-- `FRONTEND_URL`
-
----
-
-## 🚀 Run Locally
+## Local Setup
 
 ```bash
 git clone https://github.com/ijharul/passop.git
 cd passop
 
-# frontend
-npm install
-npm run dev
+# Terminal 1 — Frontend
+npm install && npm run dev
 
-# backend
-cd backend
-npm install
-npm start
+# Terminal 2 — Backend
+cd backend && npm install && npm start
 ```
 
 ---
 
-## 📸 Screenshots
+## Screenshots
 
-#Login and signup page
-<img width="1919" height="983" alt="Screenshot 2026-04-26 020501" src="https://github.com/user-attachments/assets/d160d088-5f1e-4126-a22b-c03981db5eea" />
-<img width="1919" height="991" alt="Screenshot 2026-04-26 020526" src="https://github.com/user-attachments/assets/a29fc238-4a63-4fb2-bb5e-c0ff5c7d195c" />
-#Landing and Home page
-<img width="1907" height="1035" alt="vaultX" src="https://github.com/user-attachments/assets/3155ec9f-5f33-431b-a9e9-6aaa874d9a35" />
-#Master Key reset page
-<img width="1919" height="981" alt="Screenshot 2026-04-26 020446" src="https://github.com/user-attachments/assets/cf08a3c3-442d-4eec-a9ef-306cd7ce5ce1" />
+### Vault Home
+<img width="1907" height="1035" alt="VaultX Home" src="https://github.com/user-attachments/assets/3155ec9f-5f33-431b-a9e9-6aaa874d9a35" />
 
----
-
-## 🧠 Highlights
-
-- Implemented **zero-knowledge encryption model**
-- Built **secure authentication system (JWT + OAuth)**
-- Designed **production-style UI/UX**
-- Applied **basic DevOps practices (deployment + env handling)**
+<details>
+<summary><strong>More Screenshots (Login, Signup & Master Key Reset)</strong></summary>
+<br />
+<img width="1919" height="983" alt="VaultX Login" src="https://github.com/user-attachments/assets/d160d088-5f1e-4126-a22b-c03981db5eea" />
+<img width="1919" height="991" alt="VaultX Signup" src="https://github.com/user-attachments/assets/a29fc238-4a63-4fb2-bb5e-c0ff5c7d195c" />
+<img width="1919" height="981" alt="Master Key Reset" src="https://github.com/user-attachments/assets/cf08a3c3-442d-4eec-a9ef-306cd7ce5ce1" />
+</details>
 
 ---
 
-## 👨‍💻 Author
+## Author
 
-**Ijharul Haque**  
-Built with ❤️ for secure and modern web applications
-
----
-
-## 📄 License
-
-This project is for educational and portfolio purposes.
+**Ijharul Haque** — [Portfolio](https://ijharul-haque.vercel.app) · [GitHub](https://github.com/ijharul) · [LinkedIn](https://www.linkedin.com/in/ijharul-haque-896394300/)
