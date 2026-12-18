@@ -2,7 +2,7 @@
   "name": "passop-backend",
   "version": "1.0.0",
   "private": true,
-  "description": "Zero-knowledge vault API for PassOP",
+  "description": "Zero-knowledge vault API for VaultX",
   "main": "server.js",
   "engines": {
     "node": ">=20.19.0"

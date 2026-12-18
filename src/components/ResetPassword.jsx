@@ -117,7 +117,7 @@ export default function ResetPassword({ onDone }) {
             <KeyRound className="h-4 w-4" />
           </span>
           <span className="text-[15px] font-semibold tracking-tight text-[#18181B]">
-            PassOP
+            VaultX
           </span>
         </div>
 
@@ -222,7 +222,7 @@ export default function ResetPassword({ onDone }) {
           <KeyRound className="h-4 w-4" />
         </span>
         <span className="text-[15px] font-semibold tracking-tight text-[#18181B]">
-          PassOP
+          VaultX
         </span>
       </div>
 
@@ -244,7 +244,7 @@ export default function ResetPassword({ onDone }) {
         <p>
           Resetting your master password generates a new encryption key and{" "}
           <span className="font-semibold">permanently clears previously encrypted vault entries</span>.
-          Because PassOP uses zero-knowledge encryption, old entries cannot be decrypted without your previous password.
+          Because VaultX uses zero-knowledge encryption, old entries cannot be decrypted without your previous password.
         </p>
       </div>
 

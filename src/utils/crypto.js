@@ -1,5 +1,5 @@
 /**
- * PassOP Zero-Knowledge Web Crypto Engine (v2)
+ * VaultX Zero-Knowledge Web Crypto Engine (v2)
  *
  * 100% native Web Crypto API (PBKDF2-HMAC-SHA256 -> HKDF-SHA256 split keys -> AES-256-GCM with AAD).
  * The raw master password and vault encryption key never leave the client.
@@ -41,6 +41,7 @@ const COMMON_PASSWORDS = new Set([
   "monkey",
   "dragon",
   "passop",
+  "vaultx",
   "masterpassword",
   "changeme",
 ]);

@@ -12,7 +12,7 @@ const startServer = async () => {
   const app = createApp();
   const server = app.listen(env.PORT, () => {
     console.log(
-      `PassOP API server listening on port ${env.PORT} (${env.NODE_ENV})`
+      `VaultX API server listening on port ${env.PORT} (${env.NODE_ENV})`
     );
   });
 
@@ -51,6 +51,6 @@ const startServer = async () => {
 
 startServer().catch((err) => {
   const message = err && err.message ? err.message : "Unknown startup error";
-  console.error("Failed to start PassOP API server:", message);
+  console.error("Failed to start VaultX API server:", message);
   process.exit(1);
 });

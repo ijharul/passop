@@ -79,11 +79,11 @@ export default function Login({ setView }) {
             <KeyRound className="h-4.5 w-4.5" aria-hidden="true" />
           </div>
           <span className="text-base font-semibold tracking-tight text-[#18181B]">
-            PassOP
+            VaultX
           </span>
         </div>
         <h1 className="text-xl font-semibold tracking-tight text-[#18181B]">
-          Sign in to PassOP
+          Sign in to VaultX
         </h1>
         <p className="mt-1 text-sm text-[#71717A]">
           Decrypt your vault locally on this device.

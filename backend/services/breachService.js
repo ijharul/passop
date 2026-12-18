@@ -29,7 +29,7 @@ const fetchBreachRange = async (prefix) => {
         method: "GET",
         headers: {
           "Add-Padding": "true",
-          "User-Agent": "PassOP-ZeroKnowledge-Vault",
+          "User-Agent": "VaultX-ZeroKnowledge-Vault",
         },
         signal: AbortSignal.timeout(HIBP_TIMEOUT_MS),
       }

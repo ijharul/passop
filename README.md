@@ -1,19 +1,19 @@
-# PassOP
+# VaultX
 
-PassOP is a zero-knowledge password manager built with React, Vite, Express, and MongoDB. All credential encryption and decryption happens inside the browser using the Web Crypto API so the backend only stores opaque ciphertext and never receives your master passphrase or vault encryption key.
+VaultX is a zero-knowledge password manager built with React, Vite, Express, and MongoDB. All credential encryption and decryption happens inside the browser using the Web Crypto API so the backend only stores opaque ciphertext and never receives your master passphrase or vault encryption key.
 
 ---
 
 ## Zero-Knowledge Security Architecture
 
-- **Client-Side Key Derivation:** PassOP derives master key material in the browser with **PBKDF2-HMAC-SHA256** (`600,000` iterations) and a **per-user random salt**.
+- **Client-Side Key Derivation:** VaultX derives master key material in the browser with **PBKDF2-HMAC-SHA256** (`600,000` iterations) and a **per-user random salt**.
 - **HKDF Key Separation:** Derived master key material is split via **HKDF-SHA256** into two cryptographically independent outputs:
   1. An **authentication verifier** sent to the API for login and hashed server-side with `bcrypt`.
   2. A **non-extractable AES-256-GCM vault key** (`extractable: false`) that never leaves Web Crypto memory.
 - **Full-Entry Authenticated Encryption (AES-256-GCM + AAD):** Each vault entry (site, username, password, notes, and metadata) is serialized and encrypted as a single payload with a fresh random IV and **Additional Authenticated Data (AAD)** binding the ciphertext to its user and entry context to prevent tampering or ciphertext swapping.
 - **In-Memory Key Lifecycle & Auto-Lock:** The unlocked `CryptoKey` lives only in browser memory—never in `localStorage`, `sessionStorage`, or cookies—and is wiped on manual lock, inactivity auto-lock, or logout.
-- **Client-Side Breach Checks (HIBP k-Anonymity):** Password breach lookups compute the SHA-1 hash locally in the browser and query the Have I Been Pwned range API with only the first 5 hex characters. Plaintext passwords are never sent to the PassOP backend or third parties.
-- **Google OAuth + Dedicated Vault Passphrase:** Google OAuth authenticates account identity only. Google-authenticated users configure a separate client-side vault passphrase so neither Google nor the PassOP backend can decrypt stored entries.
+- **Client-Side Breach Checks (HIBP k-Anonymity):** Password breach lookups compute the SHA-1 hash locally in the browser and query the Have I Been Pwned range API with only the first 5 hex characters. Plaintext passwords are never sent to the VaultX backend or third parties.
+- **Google OAuth + Dedicated Vault Passphrase:** Google OAuth authenticates account identity only. Google-authenticated users configure a separate client-side vault passphrase so neither Google nor the VaultX backend can decrypt stored entries.
 - **Transport, Cookie & Header Hardening:** Sessions use `HttpOnly` JWT cookies, Zod request validation, rate limiting, Helmet security headers, and strict CORS allowlists on the backend, paired with strict CSP, HSTS, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, and `Permissions-Policy` in `vercel.json`.
 
 ---
@@ -162,7 +162,7 @@ docker run --rm -p 3000:3000 --env-file .env passop-backend
 
 ## Master Password Reset & Encrypted Backups
 
-Because PassOP uses zero-knowledge client-side encryption, **neither the server nor any administrator can decrypt your vault without your original master passphrase**.
+Because VaultX uses zero-knowledge client-side encryption, **neither the server nor any administrator can decrypt your vault without your original master passphrase**.
 
 - If you reset a forgotten master password, existing ciphertext cannot be recovered and the reset flow **initializes a fresh empty vault**.
 - To protect against losing access, use the **encrypted backup export and import** controls built into the vault toolbar to store offline encrypted snapshots of your vault.

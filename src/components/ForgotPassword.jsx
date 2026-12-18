@@ -49,7 +49,7 @@ export default function ForgotPassword({ setView }) {
           <KeyRound className="h-4 w-4" />
         </span>
         <span className="text-[15px] font-semibold tracking-tight text-[#18181B]">
-          PassOP
+          VaultX
         </span>
       </div>
 
@@ -90,7 +90,7 @@ export default function ForgotPassword({ setView }) {
             Reset your password
           </h1>
           <p className="mt-1.5 text-sm text-[#52525B] leading-relaxed">
-            Enter the email address for your PassOP account and we&apos;ll send reset instructions.
+            Enter the email address for your VaultX account and we&apos;ll send reset instructions.
           </p>
 
           <form onSubmit={handleSubmit} className="mt-6 space-y-4">

@@ -126,7 +126,7 @@ export default function VaultSetup() {
           <KeyRound className="h-4 w-4" />
         </span>
         <span className="text-[15px] font-semibold tracking-tight text-[#18181B]">
-          PassOP
+          VaultX
         </span>
       </div>
 

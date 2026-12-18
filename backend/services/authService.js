@@ -56,7 +56,7 @@ const defaultSendMail = async (mailOptions) => {
 
   return transporter.sendMail({
     ...mailOptions,
-    from: mailOptions.from || `"PassOP" <${GMAIL_USER}>`,
+    from: mailOptions.from || `"VaultX" <${GMAIL_USER}>`,
   });
 };
 
@@ -531,30 +531,30 @@ const forgotPassword = async (email, options = {}) => {
   const safeResetUrl = escapeHtml(resetUrl);
 
   const mailOptions = {
-    ...(GMAIL_USER ? { from: `"PassOP" <${GMAIL_USER}>` } : {}),
+    ...(GMAIL_USER ? { from: `"VaultX" <${GMAIL_USER}>` } : {}),
     to: normalizedEmail,
-    subject: "Reset your PassOP master password",
+    subject: "Reset your VaultX master password",
     text: [
       `Hi ${greetingName},`,
       "",
-      "We received a request to reset your PassOP master password.",
+      "We received a request to reset your VaultX master password.",
       "Use the link below within 15 minutes to choose a new master password:",
       resetUrl,
       "",
-      "Important: Because PassOP uses zero-knowledge encryption, we cannot recover or decrypt your existing vault without your current master password. Completing this reset will re-initialize your vault and delete previously encrypted entries.",
+      "Important: Because VaultX uses zero-knowledge encryption, we cannot recover or decrypt your existing vault without your current master password. Completing this reset will re-initialize your vault and delete previously encrypted entries.",
       "",
       "If you did not request a password reset, you can safely ignore this email and your vault will remain unchanged.",
     ].join("\n"),
     html: [
-      '<div style="font-family: -apple-system, BlinkMacSystemFont, \'Segoe UI\', Roboto, sans-serif; max-width: 560px; margin: 0 auto; padding: 24px; color: #1f2937; background-color: #ffffff; border: 1px solid #e5e7eb; border-radius: 10px;">',
-      '  <h2 style="margin: 0 0 16px; color: #059669; font-size: 22px;">PassOP Master Password Reset</h2>',
+      '<div style="font-family: -apple-system, BlinkMacSystemFont, \'Segoe UI\', Roboto, sans-serif; max-width: 560px; margin: 0 auto; padding: 24px; color: #18181b; background-color: #ffffff; border: 1px solid #e5e3dc; border-radius: 10px;">',
+      '  <h2 style="margin: 0 0 16px; color: #18181b; font-size: 20px;">VaultX Master Password Reset</h2>',
       `  <p style="margin: 0 0 12px; line-height: 1.6;">Hi ${safeName},</p>`,
-      '  <p style="margin: 0 0 20px; line-height: 1.6;">We received a request to reset your PassOP master password. Click the button below to set a new master password. This link expires in <strong>15 minutes</strong>.</p>',
+      '  <p style="margin: 0 0 20px; line-height: 1.6;">We received a request to reset your VaultX master password. Click the button below to set a new master password. This link expires in <strong>15 minutes</strong>.</p>',
       '  <div style="margin: 24px 0; text-align: center;">',
-      `    <a href="${safeResetUrl}" style="display: inline-block; background-color: #059669; color: #ffffff; text-decoration: none; font-weight: 600; padding: 12px 24px; border-radius: 8px;">Reset Master Password</a>`,
+      `    <a href="${safeResetUrl}" style="display: inline-block; background-color: #18181b; color: #ffffff; text-decoration: none; font-weight: 600; padding: 12px 24px; border-radius: 8px;">Reset Master Password</a>`,
       "  </div>",
-      '  <p style="margin: 0 0 12px; font-size: 13px; line-height: 1.6; color: #4b5563; background-color: #fef3c7; border: 1px solid #fde68a; border-radius: 6px; padding: 12px;"><strong>Zero-knowledge notice:</strong> PassOP never stores your master password and cannot decrypt your existing vault. Completing a master password reset will re-initialize your zero-knowledge vault and remove previously stored encrypted entries.</p>',
-      '  <p style="margin: 16px 0 0; font-size: 13px; line-height: 1.5; color: #6b7280;">If you did not request this reset, you can safely ignore this email. Your account and vault will remain unchanged.</p>',
+      '  <p style="margin: 0 0 12px; font-size: 13px; line-height: 1.6; color: #52525b; background-color: #fffbeb; border: 1px solid #fde68a; border-radius: 6px; padding: 12px;"><strong>Zero-knowledge notice:</strong> VaultX never stores your master password and cannot decrypt your existing vault. Completing a master password reset will re-initialize your zero-knowledge vault and remove previously stored encrypted entries.</p>',
+      '  <p style="margin: 16px 0 0; font-size: 13px; line-height: 1.5; color: #71717a;">If you did not request this reset, you can safely ignore this email. Your account and vault will remain unchanged.</p>',
       "</div>",
     ].join("\n"),
   };

@@ -1,4 +1,4 @@
-name: PassOP CI
+name: VaultX CI
 
 on:
   push:

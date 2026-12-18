@@ -1,5 +1,5 @@
 /**
- * PassOP Client-Side Have I Been Pwned (HIBP) k-Anonymity Client
+ * VaultX Client-Side Have I Been Pwned (HIBP) k-Anonymity Client
  *
  * Computes SHA-1 locally and transmits ONLY the first 5 hex characters (prefix).
  * The plaintext password and remaining 35-character suffix never leave the browser.

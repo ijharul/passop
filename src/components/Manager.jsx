@@ -632,7 +632,7 @@ export default function Manager() {
     if (rawItems.length === 0) return;
 
     const payload = {
-      format: "passop-encrypted-backup-v2",
+      format: "vaultx-encrypted-backup-v2",
       exportedAt: new Date().toISOString(),
       kdfSalt: user?.kdfSalt || null,
       kdfIterations: user?.kdfIterations || null,
@@ -651,7 +651,7 @@ export default function Manager() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `passop-encrypted-backup-${dateStr}.json`;
+    link.download = `vaultx-encrypted-backup-${dateStr}.json`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -673,18 +673,22 @@ export default function Manager() {
         parsed = JSON.parse(text);
       } catch {
         toast.error(
-          "Invalid backup file. Please select a valid PassOP JSON backup.",
+          "Invalid backup file. Please select a valid VaultX JSON backup.",
         );
         return;
       }
 
+      const supportedFormats = new Set([
+        "vaultx-encrypted-backup-v2",
+        "passop-encrypted-backup-v2",
+      ]);
       if (
-        parsed?.format !== "passop-encrypted-backup-v2" ||
+        !supportedFormats.has(parsed?.format) ||
         !Array.isArray(parsed.items) ||
         parsed.items.length === 0
       ) {
         toast.error(
-          "Unsupported or empty backup file. Expected passop-encrypted-backup-v2.",
+          "Unsupported or empty backup file. Expected vaultx-encrypted-backup-v2.",
         );
         return;
       }

@@ -13,12 +13,12 @@ Security fixes and dependency updates are applied to the current major release l
 
 ## Security Architecture Summary
 
-PassOP is designed around a zero-knowledge client-side encryption model:
+VaultX is designed around a zero-knowledge client-side encryption model:
 
 - **Key Derivation & Domain Separation:** The browser derives master key material using PBKDF2-HMAC-SHA256 (`600,000` iterations) with a per-user random salt, then splits it via HKDF-SHA256 into an authentication verifier (hashed server-side with `bcrypt`) and a non-extractable `AES-256-GCM` vault `CryptoKey`.
 - **Authenticated Full-Entry Encryption:** Complete vault entries are encrypted client-side with unique random IVs and Additional Authenticated Data (AAD) binding each ciphertext to its owner and entry context.
 - **In-Memory Key Handling:** The decrypted vault key exists only in browser memory while unlocked and is discarded on manual lock, inactivity auto-lock, or sign-out.
-- **Google OAuth Separation:** Google OAuth is used strictly for identity authentication; OAuth users maintain a separate client-side vault passphrase so neither Google nor the PassOP server can decrypt vault entries.
+- **Google OAuth Separation:** Google OAuth is used strictly for identity authentication; OAuth users maintain a separate client-side vault passphrase so neither Google nor the VaultX server can decrypt vault entries.
 - **Breach Check Privacy:** Have I Been Pwned checks execute client-side using SHA-1 k-anonymity (only a 5-character hash prefix leaves the browser).
 - **Web & API Hardening:** The backend enforces `HttpOnly` JWT session cookies, Helmet headers, strict CORS allowlists, rate limiting, and Zod schema validation. Production frontend deployments enforce strict CSP, HSTS, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, and `Permissions-Policy`.
 
@@ -47,7 +47,7 @@ Include as much of the following as possible so we can reproduce and remediate t
 
 ## Operational Security & Secret Hygiene
 
-When self-hosting or contributing to PassOP:
+When self-hosting or contributing to VaultX:
 
 - **Never commit secrets:** Do not commit `.env`, `.env.*` (other than `.env.example`), TLS private keys (`*.pem`, `*.key`), database credentials, or SMTP passwords to version control.
 - **Use strong, distinct secrets:** Generate `JWT_SECRET` and `SALT_PEPPER` independently using at least 32 bytes of cryptographically secure randomness (`crypto.randomBytes(32).toString("hex")`).

@@ -1,5 +1,5 @@
 /**
- * Centralized PassOP API Client
+ * Centralized VaultX API Client
  *
  * Keeps access tokens strictly in memory (never localStorage), sends HttpOnly
  * refresh cookies with credentials: "include", and normalizes non-JSON errors.

@@ -161,11 +161,11 @@ export default function Signup({ setView }) {
             <KeyRound className="h-4.5 w-4.5" aria-hidden="true" />
           </div>
           <span className="text-base font-semibold tracking-tight text-[#18181B]">
-            PassOP
+            VaultX
           </span>
         </div>
         <h1 className="text-xl font-semibold tracking-tight text-[#18181B]">
-          Create your PassOP vault
+          Create your VaultX vault
         </h1>
         <p className="mt-1 text-sm text-[#71717A]">
           Protect your logins with zero-knowledge encryption.

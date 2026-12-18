@@ -19,7 +19,7 @@ export default function Navbar({ onNavigateHome }) {
             <KeyRound className="h-4 w-4" />
           </span>
           <span className="text-[15px] font-semibold tracking-tight text-[#18181B]">
-            PassOP
+            VaultX
           </span>
         </button>
 
