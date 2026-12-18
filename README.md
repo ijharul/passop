@@ -1,20 +1,42 @@
-# VaultX
+# VaultX — Zero-Knowledge Password Manager
 
-VaultX is a zero-knowledge password manager built with React, Vite, Express, and MongoDB. All credential encryption and decryption happens inside the browser using the Web Crypto API so the backend only stores opaque ciphertext and never receives your master passphrase or vault encryption key.
+**Live Demo:** [https://passop-flame.vercel.app](https://passop-flame.vercel.app)
+
+VaultX is a full-stack zero-knowledge password manager built with React, Vite, Express, and MongoDB. All credential encryption and decryption happens inside your browser using the native **Web Crypto API** (`PBKDF2-HMAC-SHA256`, `HKDF-SHA256`, and `AES-256-GCM`), so the server only ever stores opaque ciphertext and never sees your master password, vault key, or plaintext credentials.
+
+![VaultX 3-Pane Master-Detail Vault (Dark Mode)](./docs/screenshots/vault-dark.png)
 
 ---
 
-## Zero-Knowledge Security Architecture
+## Key Features
 
-- **Client-Side Key Derivation:** VaultX derives master key material in the browser with **PBKDF2-HMAC-SHA256** (`600,000` iterations) and a **per-user random salt**.
-- **HKDF Key Separation:** Derived master key material is split via **HKDF-SHA256** into two cryptographically independent outputs:
-  1. An **authentication verifier** sent to the API for login and hashed server-side with `bcrypt`.
-  2. A **non-extractable AES-256-GCM vault key** (`extractable: false`) that never leaves Web Crypto memory.
-- **Full-Entry Authenticated Encryption (AES-256-GCM + AAD):** Each vault entry (site, username, password, notes, and metadata) is serialized and encrypted as a single payload with a fresh random IV and **Additional Authenticated Data (AAD)** binding the ciphertext to its user and entry context to prevent tampering or ciphertext swapping.
-- **In-Memory Key Lifecycle & Auto-Lock:** The unlocked `CryptoKey` lives only in browser memory—never in `localStorage`, `sessionStorage`, or cookies—and is wiped on manual lock, inactivity auto-lock, or logout.
-- **Client-Side Breach Checks (HIBP k-Anonymity):** Password breach lookups compute the SHA-1 hash locally in the browser and query the Have I Been Pwned range API with only the first 5 hex characters. Plaintext passwords are never sent to the VaultX backend or third parties.
-- **Google OAuth + Dedicated Vault Passphrase:** Google OAuth authenticates account identity only. Google-authenticated users configure a separate client-side vault passphrase so neither Google nor the VaultX backend can decrypt stored entries.
-- **Transport, Cookie & Header Hardening:** Sessions use `HttpOnly` JWT cookies, Zod request validation, rate limiting, Helmet security headers, and strict CORS allowlists on the backend, paired with strict CSP, HSTS, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, and `Permissions-Policy` in `vercel.json`.
+- **3-Pane Master–Detail Workspace:** Navigate categories (`Work`, `Developer`, `Finance`, `Social`, `Personal`, `General`), search passwords instantaneously, inspect or edit entries in place, and copy usernames or secrets in one click.
+- **Light & Dark Modes:** Built-in Warm Stone Daylight and Warm Charcoal Dark themes with an instant navbar toggle persisted across tabs and sessions.
+- **Client-Side Zero-Knowledge Cryptography:**
+  - **PBKDF2-HMAC-SHA256** (`600,000` iterations) with a unique **16-byte random per-user salt**.
+  - **HKDF-SHA256 Key Separation** producing two independent keys: a one-way **authentication verifier** (hashed again server-side with `bcrypt` cost `12`) and a **non-extractable `AES-256-GCM` vault key** (`extractable: false`) kept strictly in browser memory.
+  - **Full-Entry Authenticated Encryption:** Entire entries (`site`, `username`, `password`, `notes`, `category`) are encrypted with fresh 96-bit IVs and entry-bound **Additional Authenticated Data (AAD)** to prevent tampering or cross-entry swapping.
+- **Private Breach Monitoring (HIBP k-Anonymity):** Computes `SHA-1` locally in the browser and queries the Have I Been Pwned range API with only the first 5 hex characters and `Add-Padding: true`.
+- **CSPRNG Password Generator & Strength Meter:** Unbiased `crypto.getRandomValues()` generation (12–48 chars, configurable character classes) with real-time entropy estimation.
+- **Session Auto-Lock & Clipboard Hygiene:** Auto-locks after 60 seconds of inactivity (wiping the in-memory `CryptoKey`), auto-hides revealed passwords after 15 seconds, and schedules best-effort clipboard clearing after 30 seconds.
+- **Google OAuth with Dedicated Vault Passphrase:** Google handles sign-in identity only; OAuth users configure a separate client-only passphrase so neither Google nor the backend can decrypt their vault.
+- **Encrypted Backup Export & Import:** Export and verify-import encrypted JSON snapshots (`vaultx-encrypted-backup-v2`) without exposing plaintext.
+
+---
+
+## Screenshots
+
+| Vault Workspace — Dark Mode | Vault Workspace — Light Mode |
+| :---: | :---: |
+| ![VaultX Dark Mode](./docs/screenshots/vault-dark.png) | ![VaultX Light Mode](./docs/screenshots/vault-light.png) |
+
+| Add Password & Strength Meter | Vault Lock Screen |
+| :---: | :---: |
+| ![Add Password](./docs/screenshots/add-password-generator.png) | ![Lock Screen](./docs/screenshots/lock-screen.png) |
+
+| Sign In — Light Mode | Sign In — Dark Mode |
+| :---: | :---: |
+| ![Login Light](./docs/screenshots/login-light.png) | ![Login Dark](./docs/screenshots/login-dark.png) |
 
 ---
 
@@ -23,9 +45,9 @@ VaultX is a zero-knowledge password manager built with React, Vite, Express, and
 | Layer | Technologies |
 | :--- | :--- |
 | **Frontend** | React 19, Vite 7, Tailwind CSS v4, Web Crypto API, Lucide React, `@react-oauth/google`, `react-toastify` |
-| **Backend** | Node.js (20.19+ / 22), Express 5, MongoDB Node Driver v7, Helmet, CORS, `express-rate-limit`, `cookie-parser`, Zod, `bcrypt`, `jsonwebtoken`, `google-auth-library`, Nodemailer |
+| **Backend** | Node.js (20.19+ / 22), Express 5, MongoDB Driver v7, Helmet, CORS, `express-rate-limit`, `cookie-parser`, Zod v4, `bcrypt`, `jsonwebtoken`, `google-auth-library`, Nodemailer |
 | **Testing & Lint** | Vitest, React Testing Library, jsdom, Node `node:test`, Supertest, ESLint 9 |
-| **Deployment** | Vercel (Frontend), Docker / Node 22 Alpine (Backend), GitHub Actions CI |
+| **Deployment** | Vercel (Frontend), Render / Docker (`node:22-alpine` Backend), GitHub Actions CI |
 
 ---
 
@@ -35,30 +57,32 @@ VaultX is a zero-knowledge password manager built with React, Vite, Express, and
 passop/
 ├── .github/
 │   └── workflows/
-│       └── ci.yml             # GitHub Actions CI (frontend lint/test/build + backend test)
-├── public/                    # Static icons and public assets
+│       └── ci.yml                 # GitHub Actions CI (frontend lint/test/build + backend test)
+├── docs/
+│   └── screenshots/               # Verified application screenshots
+├── public/                        # Static icons and public assets
 ├── src/
-│   ├── components/            # Auth screens, vault manager, lock screen, and UI components
-│   ├── context/               # Authentication and in-memory vault state providers
-│   ├── services/              # Backend API client and client-side HIBP breach checker
-│   ├── tests/                 # Vitest unit and component tests
-│   └── utils/                 # Web Crypto (PBKDF2/HKDF/AES-GCM), password generator, and backup utilities
+│   ├── components/                # Navbar, Footer, Login, Signup, Forgot/Reset, VaultSetup, LockScreen, Manager, PasswordGenerator
+│   ├── context/                   # AuthContext (in-memory session & CryptoKey) and ThemeContext (Light/Dark)
+│   ├── services/                  # Centralized Bearer API client
+│   ├── tests/                     # Vitest unit tests (crypto & HIBP k-Anonymity)
+│   └── utils/                     # Web Crypto engine (PBKDF2/HKDF/AES-GCM/CSPRNG) and HIBP client
 ├── backend/
-│   ├── config/                # MongoDB connection and index setup
-│   ├── controllers/           # Auth and encrypted vault request handlers
-│   ├── middleware/            # JWT cookie auth, rate limiting, and Zod validation
-│   ├── routes/                # Express route modules
-│   ├── services/              # Auth and vault persistence services
-│   ├── tests/                 # Node test runner + Supertest integration and security tests
-│   ├── utils/                 # Server-side crypto utilities
-│   ├── app.js                 # Express app factory (middleware, routes, /health)
-│   ├── server.js              # Server startup and graceful shutdown
-│   ├── Dockerfile             # Non-root Node 22 Alpine container image
-│   └── .env.example           # Backend environment template
-├── .env.example               # Frontend environment template
-├── eslint.config.js           # ESLint 9 flat config (frontend, tests, backend, root configs)
-├── vercel.json                # Production security headers and SPA rewrites
-├── vite.config.js             # Vite dev proxy, build, and Vitest config
+│   ├── config/                    # Env validation and pooled MongoDB connection + indexes
+│   ├── controllers/               # Auth, vault, and k-Anonymity range proxy controllers
+│   ├── middleware/                # Bearer JWT + tokenVersion revocation, rate limiters, Zod validation, error handler
+│   ├── routes/                    # /api/v1/auth, /api/v1/passwords, /api/v1/breach
+│   ├── services/                  # Auth, encrypted vault CRUD, and HIBP range proxy services
+│   ├── tests/                     # Node test runner + Supertest integration & security test suite
+│   ├── utils/                     # AppError and bcrypt/SHA-256/HMAC crypto helpers
+│   ├── app.js                     # Express app factory (Helmet, CORS, JSON parser, routes, /health)
+│   ├── server.js                  # Server startup and SIGTERM/SIGINT graceful shutdown
+│   ├── Dockerfile                 # Non-root node:22-alpine container image with dynamic-port healthcheck
+│   └── .env.example               # Backend environment template
+├── .env.example                   # Frontend environment template
+├── eslint.config.js               # ESLint 9 flat config (frontend, tests, backend, root configs)
+├── vercel.json                    # Production CSP, HSTS, security headers, and SPA rewrites
+├── vite.config.js                 # Vite dev proxy, build, and Vitest config
 ├── README.md
 └── SECURITY.md
 ```
@@ -73,7 +97,7 @@ Copy the example templates before running locally and never commit `.env` files.
 
 | Variable | Required | Description |
 | :--- | :--- | :--- |
-| `VITE_API_URL` | No (dev) / Yes (prod) | Backend base URL. Omit in local dev to use the Vite proxy (`/api` and `/health` -> `http://localhost:3000`). |
+| `VITE_API_URL` | No (dev) / Yes (prod) | Backend base URL. Omit in local dev to use the Vite proxy (`/api` and `/health` → `http://127.0.0.1:3000`). |
 | `VITE_GOOGLE_CLIENT_ID` | No | Google OAuth 2.0 Web Client ID for Google sign-in. |
 
 ### Backend ([backend/.env.example](./backend/.env.example))
@@ -84,15 +108,15 @@ Copy the example templates before running locally and never commit `.env` files.
 | `NODE_ENV` | No | `development` or `production`. |
 | `MONGO_URI` | Yes | MongoDB connection URI (e.g., `mongodb://127.0.0.1:27017/passop`). |
 | `JWT_SECRET` | Yes | Random secret (at least 32 bytes hex) used to sign session tokens. |
-| `SALT_PEPPER` | Yes | Distinct random secret (at least 32 bytes hex) used server-side for deterministic dummy salts on unknown emails. |
-| `FRONTEND_URL` | Yes | Frontend origin used in password reset links (default `http://localhost:5173`). |
-| `ALLOWED_ORIGINS` | Yes | Comma-separated CORS allowlist (default `http://localhost:5173`). |
+| `SALT_PEPPER` | No | Distinct random secret (32 bytes hex; falls back to `JWT_SECRET`) used for anti-enumeration dummy salts. |
+| `FRONTEND_URL` | Yes (prod) | Frontend origin used in CORS allowlist and password reset links (default `http://localhost:5173`). |
+| `ALLOWED_ORIGINS` | No | Comma-separated CORS allowlist (merged with `FRONTEND_URL`). |
 | `COOKIE_SAMESITE` | No | Session cookie `SameSite` policy (`lax` for local/same-site, `none` for cross-site HTTPS). |
 | `GOOGLE_CLIENT_ID` | No | Google OAuth 2.0 Web Client ID (must match `VITE_GOOGLE_CLIENT_ID`). |
 | `GMAIL_USER` | No | Gmail address for sending password reset emails. |
 | `GMAIL_APP_PASSWORD` | No | Google App Password for SMTP email delivery. |
 
-Generate strong random values for `JWT_SECRET` and `SALT_PEPPER`:
+Generate strong random secrets for `JWT_SECRET` and `SALT_PEPPER`:
 
 ```bash
 node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
@@ -126,8 +150,6 @@ cd backend && npm run dev
 npm run dev
 ```
 
-Vite proxies `/api` and `/health` to `http://localhost:3000` automatically when `VITE_API_URL` is left unset.
-
 ---
 
 ## Testing & Linting
@@ -136,13 +158,13 @@ Vite proxies `/api` and `/health` to `http://localhost:3000` automatically when 
 # Lint frontend, tests, backend, and config files
 npm run lint
 
-# Run frontend unit & component tests (Vitest)
+# Run frontend Web Crypto & HIBP unit tests (Vitest — 22 tests)
 npm test
 
 # Build frontend production bundle
 npm run build
 
-# Run backend API & security tests (Node test runner + Supertest)
+# Run backend API & security tests (Node test runner + Supertest — 24 tests)
 cd backend && npm test
 ```
 
@@ -150,12 +172,12 @@ cd backend && npm test
 
 ## Docker (Backend)
 
-The backend ships with a hardened non-root `node:22-alpine` Dockerfile with a `/health` healthcheck and direct PID 1 `node server.js` execution for clean `SIGTERM` shutdown.
+The backend includes a non-root `node:22-alpine` Dockerfile with a dynamic-port `/health` healthcheck and direct PID 1 `node server.js` execution for graceful `SIGTERM` shutdown.
 
 ```bash
 cd backend
-docker build -t passop-backend .
-docker run --rm -p 3000:3000 --env-file .env passop-backend
+docker build -t vaultx-backend .
+docker run --rm -p 3000:3000 --env-file .env vaultx-backend
 ```
 
 ---
@@ -165,13 +187,13 @@ docker run --rm -p 3000:3000 --env-file .env passop-backend
 Because VaultX uses zero-knowledge client-side encryption, **neither the server nor any administrator can decrypt your vault without your original master passphrase**.
 
 - If you reset a forgotten master password, existing ciphertext cannot be recovered and the reset flow **initializes a fresh empty vault**.
-- To protect against losing access, use the **encrypted backup export and import** controls built into the vault toolbar to store offline encrypted snapshots of your vault.
+- Use the **Export Backup** and **Import Backup** controls in the left sidebar to keep offline encrypted snapshots (`vaultx-encrypted-backup-v2`) of your vault.
 
 ---
 
 ## Security & Disclosure
 
-See [SECURITY.md](./SECURITY.md) for supported versions, security architecture notes, secret rotation guidance, and vulnerability reporting procedures.
+See [SECURITY.md](./SECURITY.md) for supported versions, cryptographic architecture details, secret hygiene guidance, and vulnerability reporting instructions.
 
 ## Author
 
