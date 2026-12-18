@@ -1,2 +1,10 @@
+# Environment files and secrets
 .env
-backend/.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Dependencies and logs
+node_modules
+*.log

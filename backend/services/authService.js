@@ -1,141 +1,666 @@
-const { connectDB } = require("../config/db");
 const jwt = require("jsonwebtoken");
-const { hashPassword, comparePassword } = require("../utils/cryptoUtils");
-const { OAuth2Client } = require('google-auth-library');
-const client = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
-
-const signup = async (name, email, password) => {
-  const db = await connectDB();
-  const users = db.collection("users");
-
-  const existingUser = await users.findOne({ email });
-  if (existingUser) throw new Error("User already exists");
-
-  const hashedPassword = await hashPassword(password);
-  await users.insertOne({
-    name,
-    email,
-    password: hashedPassword,
-    provider: "local",
-    createdAt: new Date()
-  });
-
-  return { msg: "Signup successful" };
-};
-
-const login = async (email, password) => {
-  const db = await connectDB();
-  const users = db.collection("users");
-
-  const user = await users.findOne({ email });
-  if (!user) throw new Error("Invalid credentials");
-
-  if (user.provider === "google") {
-    throw new Error("This account uses Google Sign-In. Please use the Google button.");
-  }
-
-  const isMatch = await comparePassword(password, user.password);
-  if (!isMatch) throw new Error("Invalid credentials");
-
-  if (!process.env.JWT_SECRET) throw new Error("JWT secret not configured");
-
-  const token = jwt.sign({ email: user.email }, process.env.JWT_SECRET, { expiresIn: "7d" });
-  return { token };
-};
-
 const nodemailer = require("nodemailer");
+const { OAuth2Client } = require("google-auth-library");
+const { connectDB, findUserById } = require("../config/db");
+const { getEnv } = require("../config/env");
+const AppError = require("../utils/AppError");
+const {
+  hashAuthVerifier,
+  compareAuthVerifier,
+  compareDummyAuthVerifier,
+  generateResetToken,
+  hashToken,
+  deriveFakeSalt,
+} = require("../utils/cryptoUtils");
 
-const transporter = nodemailer.createTransport({
-  service: "gmail",
-  auth: {
-    user: process.env.GMAIL_USER,
-    pass: process.env.GMAIL_APP_PASSWORD,
-  },
-});
+const DEFAULT_KDF_ITERATIONS = 600000;
+const RESET_TOKEN_TTL_MS = 15 * 60 * 1000;
+const RESET_COOLDOWN_MS = 2 * 60 * 1000;
+const REFRESH_COOKIE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+const GENERIC_FORGOT_PASSWORD_MSG =
+  "If an account exists for that email, a password reset link has been sent.";
 
-const forgotPassword = async (email) => {
-  const db = await connectDB();
-  const users = db.collection("users");
+let customGoogleVerifier = null;
+let customMailSender = null;
 
-  const user = await users.findOne({ email });
-  if (!user) throw new Error("User not found");
-
-  const token = Math.random().toString(36).slice(-8);
-  const expires = new Date(Date.now() + 3600000);
-
-  await users.updateOne({ email }, { $set: { resetToken: token, resetExpires: expires } });
-
-  const resetLink = `${process.env.FRONTEND_URL || "http://localhost:5173"}/reset-password?token=${token}&email=${email}`;
-
-  const mailOptions = {
-    from: `"VaultX Security" <${process.env.GMAIL_USER}>`,
-    to: email,
-    subject: "VaultX Master Key Reset Protocol",
-    html: `
-      <div style="font-family: sans-serif; max-width: 600px; margin: auto; padding: 20px; background-color: #020617; color: white; border-radius: 12px; border: 1px solid #1e293b;">
-        <h1 style="color: #10b981;">VaultX Security</h1>
-        <p style="color: #94a3b8;">A request was made to reset your Master Key protocol.</p>
-        <div style="margin: 30px 0; padding: 20px; background-color: #0f172a; border-radius: 8px; border: 1px solid #1e293b; text-align: center;">
-          <a href="${resetLink}" style="background-color: #10b981; color: #020617; padding: 12px 24px; text-decoration: none; font-weight: bold; border-radius: 6px; display: inline-block;">
-            Reset Master Key
-          </a>
-        </div>
-        <p style="font-size: 12px; color: #64748b;">If you did not request this, please ignore this email. This link will expire in 1 hour.</p>
-      </div>
-    `,
-  };
-
-  await transporter.sendMail(mailOptions);
-
-  return { msg: "Security link sent to your email!" };
+const setGoogleVerifier = (fn) => {
+  customGoogleVerifier = typeof fn === "function" ? fn : null;
 };
 
-const resetPassword = async (email, token, newPassword) => {
-  const db = await connectDB();
-  const users = db.collection("users");
-
-  const user = await users.findOne({ 
-    email, 
-    resetToken: token, 
-    resetExpires: { $gt: new Date() } 
-  });
-
-  if (!user) throw new Error("Invalid or expired token");
-
-  const hashedPassword = await hashPassword(newPassword);
-  await users.updateOne({ email }, { 
-    $set: { password: hashedPassword }, 
-    $unset: { resetToken: "", resetExpires: "" } 
-  });
-
-  return { msg: "Password reset successful" };
+const setMailSender = (fn) => {
+  customMailSender = typeof fn === "function" ? fn : null;
 };
 
-const googleLogin = async (idToken) => {
+const defaultVerifyGoogleToken = async (idToken, clientId) => {
+  const client = new OAuth2Client(clientId);
   const ticket = await client.verifyIdToken({
     idToken,
-    audience: process.env.GOOGLE_CLIENT_ID
+    audience: clientId,
   });
-  const payload = ticket.getPayload();
-  const { email, name, picture, sub: googleId } = payload;
+  return ticket.getPayload();
+};
+
+const defaultSendMail = async (mailOptions) => {
+  const { GMAIL_USER, GMAIL_APP_PASSWORD } = getEnv();
+  if (!GMAIL_USER || !GMAIL_APP_PASSWORD) {
+    throw new Error("SMTP email transport is not configured");
+  }
+
+  const transporter = nodemailer.createTransport({
+    service: "gmail",
+    auth: {
+      user: GMAIL_USER,
+      pass: GMAIL_APP_PASSWORD,
+    },
+  });
+
+  return transporter.sendMail({
+    ...mailOptions,
+    from: mailOptions.from || `"PassOP" <${GMAIL_USER}>`,
+  });
+};
+
+const escapeHtml = (value) =>
+  String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+
+const serializeUser = (user) => ({
+  id: String(user._id),
+  name: user.name,
+  email: user.email,
+  provider: user.provider,
+  hasVaultKey: Boolean(user.hasVaultKey),
+  kdfSalt: user.kdfSalt || null,
+  kdfIterations: user.kdfIterations || null,
+  keyCheck: user.keyCheck || null,
+});
+
+const getRefreshCookieOptions = () => {
+  const { COOKIE_SECURE, COOKIE_SAMESITE } = getEnv();
+  return {
+    httpOnly: true,
+    secure: COOKIE_SECURE,
+    sameSite: COOKIE_SAMESITE,
+    path: "/api/v1/auth",
+    maxAge: REFRESH_COOKIE_MAX_AGE_MS,
+  };
+};
+
+const getClearRefreshCookieOptions = () => {
+  const { COOKIE_SECURE, COOKIE_SAMESITE } = getEnv();
+  return {
+    httpOnly: true,
+    secure: COOKIE_SECURE,
+    sameSite: COOKIE_SAMESITE,
+    path: "/api/v1/auth",
+  };
+};
+
+const signAccessToken = (user) => {
+  const { JWT_SECRET } = getEnv();
+  return jwt.sign(
+    {
+      sub: String(user._id),
+      email: user.email,
+      tokenVersion: user.tokenVersion,
+      type: "access",
+    },
+    JWT_SECRET,
+    { algorithm: "HS256", expiresIn: "15m" }
+  );
+};
+
+const signRefreshToken = (user) => {
+  const { JWT_SECRET } = getEnv();
+  return jwt.sign(
+    {
+      sub: String(user._id),
+      tokenVersion: user.tokenVersion,
+      type: "refresh",
+    },
+    JWT_SECRET,
+    { algorithm: "HS256", expiresIn: "7d" }
+  );
+};
+
+const getKdfParams = async (email) => {
+  const { SALT_PEPPER } = getEnv();
+  const normalizedEmail = String(email).trim().toLowerCase();
+  const db = await connectDB();
+  const users = db.collection("users");
+
+  const user = await users.findOne(
+    { email: normalizedEmail },
+    { projection: { kdfSalt: 1, kdfIterations: 1 } }
+  );
+
+  if (user && user.kdfSalt && user.kdfIterations) {
+    return {
+      kdfSalt: user.kdfSalt,
+      kdfIterations: user.kdfIterations,
+    };
+  }
+
+  return {
+    kdfSalt: deriveFakeSalt(normalizedEmail, SALT_PEPPER),
+    kdfIterations: DEFAULT_KDF_ITERATIONS,
+  };
+};
+
+const signup = async ({
+  name,
+  email,
+  authHash,
+  kdfSalt,
+  kdfIterations,
+  keyCheck,
+}) => {
+  const normalizedEmail = String(email).trim().toLowerCase();
+  const normalizedName = String(name).trim();
+  const db = await connectDB();
+  const users = db.collection("users");
+
+  const existingUser = await users.findOne(
+    { email: normalizedEmail },
+    { projection: { _id: 1 } }
+  );
+  if (existingUser) {
+    throw new AppError(
+      409,
+      "EMAIL_EXISTS",
+      "An account with this email already exists"
+    );
+  }
+
+  const passwordHash = await hashAuthVerifier(authHash);
+  const now = new Date();
+
+  try {
+    await users.insertOne({
+      name: normalizedName,
+      email: normalizedEmail,
+      passwordHash,
+      provider: "local",
+      hasVaultKey: true,
+      kdfSalt,
+      kdfIterations,
+      keyCheck,
+      tokenVersion: 0,
+      createdAt: now,
+      updatedAt: now,
+    });
+  } catch (err) {
+    if (err && err.code === 11000) {
+      throw new AppError(
+        409,
+        "EMAIL_EXISTS",
+        "An account with this email already exists"
+      );
+    }
+    throw err;
+  }
+
+  return { msg: "Account created successfully" };
+};
+
+const login = async ({ email, authHash }) => {
+  const normalizedEmail = String(email).trim().toLowerCase();
+  const db = await connectDB();
+  const users = db.collection("users");
+
+  const user = await users.findOne({ email: normalizedEmail });
+  if (!user || user.provider !== "local" || !user.passwordHash) {
+    await compareDummyAuthVerifier(authHash);
+    throw new AppError(
+      401,
+      "INVALID_CREDENTIALS",
+      "Invalid email or master password"
+    );
+  }
+
+  const isMatch = await compareAuthVerifier(authHash, user.passwordHash);
+  if (!isMatch) {
+    throw new AppError(
+      401,
+      "INVALID_CREDENTIALS",
+      "Invalid email or master password"
+    );
+  }
+
+  return {
+    accessToken: signAccessToken(user),
+    refreshToken: signRefreshToken(user),
+    user: serializeUser(user),
+  };
+};
+
+const googleLogin = async (credential, options = {}) => {
+  const { GOOGLE_CLIENT_ID } = getEnv();
+  if (!GOOGLE_CLIENT_ID) {
+    throw new AppError(
+      503,
+      "GOOGLE_AUTH_DISABLED",
+      "Google Sign-In is not configured on this server"
+    );
+  }
+
+  const verifyGoogleToken =
+    options.verifyGoogleToken || customGoogleVerifier || defaultVerifyGoogleToken;
+
+  let payload;
+  try {
+    payload = await verifyGoogleToken(credential, GOOGLE_CLIENT_ID);
+  } catch (err) {
+    if (err instanceof AppError) {
+      throw err;
+    }
+    throw new AppError(401, "GOOGLE_AUTH_FAILED", "Google authentication failed");
+  }
+
+  if (
+    !payload ||
+    typeof payload.email !== "string" ||
+    payload.email_verified !== true
+  ) {
+    throw new AppError(
+      401,
+      "GOOGLE_EMAIL_UNVERIFIED",
+      "Google account email is not verified"
+    );
+  }
+
+  const email = payload.email.trim().toLowerCase();
+  if (!email) {
+    throw new AppError(
+      401,
+      "GOOGLE_EMAIL_UNVERIFIED",
+      "Google account email is not verified"
+    );
+  }
 
   const db = await connectDB();
   const users = db.collection("users");
 
   let user = await users.findOne({ email });
-  if (!user) {
-    await users.insertOne({
-      email,
-      name,
-      picture,
-      googleId,
-      provider: "google",
-      createdAt: new Date()
-    });
+  if (user && user.provider === "local") {
+    throw new AppError(
+      409,
+      "ACCOUNT_EXISTS_LOCAL",
+      "An account with this email already exists. Please sign in with your email and master password."
+    );
   }
 
-  const token = jwt.sign({ email }, process.env.JWT_SECRET, { expiresIn: "7d" });
-  return { token, email, name, googleId };
+  if (!user) {
+    const now = new Date();
+    const fallbackName = email.split("@")[0].slice(0, 100);
+    const derivedName = (payload.name || fallbackName).trim().slice(0, 100);
+    const newUserDoc = {
+      name: derivedName || fallbackName,
+      email,
+      provider: "google",
+      googleId: payload.sub || null,
+      hasVaultKey: false,
+      kdfSalt: null,
+      kdfIterations: null,
+      keyCheck: null,
+      tokenVersion: 0,
+      createdAt: now,
+      updatedAt: now,
+    };
+
+    try {
+      const insertResult = await users.insertOne(newUserDoc);
+      user = { ...newUserDoc, _id: insertResult.insertedId };
+    } catch (err) {
+      if (err && err.code === 11000) {
+        user = await users.findOne({ email });
+        if (!user) {
+          throw err;
+        }
+        if (user.provider === "local") {
+          throw new AppError(
+            409,
+            "ACCOUNT_EXISTS_LOCAL",
+            "An account with this email already exists. Please sign in with your email and master password."
+          );
+        }
+      } else {
+        throw err;
+      }
+    }
+  }
+
+  return {
+    accessToken: signAccessToken(user),
+    refreshToken: signRefreshToken(user),
+    user: serializeUser(user),
+  };
 };
 
-module.exports = { signup, login, forgotPassword, resetPassword, googleLogin };
+const setupVaultKey = async (userId, { kdfSalt, kdfIterations, keyCheck }) => {
+  const db = await connectDB();
+  const users = db.collection("users");
+
+  const user = await findUserById(users, userId);
+  if (!user) {
+    throw new AppError(404, "USER_NOT_FOUND", "User account not found");
+  }
+
+  if (user.hasVaultKey) {
+    throw new AppError(
+      409,
+      "VAULT_KEY_EXISTS",
+      "Vault encryption key is already configured"
+    );
+  }
+
+  const updated = await users.findOneAndUpdate(
+    { _id: user._id, hasVaultKey: { $ne: true } },
+    {
+      $set: {
+        hasVaultKey: true,
+        kdfSalt,
+        kdfIterations,
+        keyCheck,
+        updatedAt: new Date(),
+      },
+    },
+    { returnDocument: "after" }
+  );
+
+  if (!updated) {
+    throw new AppError(
+      409,
+      "VAULT_KEY_EXISTS",
+      "Vault encryption key is already configured"
+    );
+  }
+
+  return {
+    msg: "Vault encryption key configured",
+    user: serializeUser(updated),
+  };
+};
+
+const refresh = async (refreshToken) => {
+  if (!refreshToken || typeof refreshToken !== "string") {
+    throw new AppError(
+      401,
+      "INVALID_REFRESH_TOKEN",
+      "Refresh token is missing or invalid"
+    );
+  }
+
+  const { JWT_SECRET } = getEnv();
+  let decoded;
+  try {
+    decoded = jwt.verify(refreshToken, JWT_SECRET, { algorithms: ["HS256"] });
+  } catch {
+    throw new AppError(
+      401,
+      "INVALID_REFRESH_TOKEN",
+      "Invalid or expired refresh token"
+    );
+  }
+
+  if (
+    !decoded ||
+    decoded.type !== "refresh" ||
+    typeof decoded.sub !== "string" ||
+    typeof decoded.tokenVersion !== "number"
+  ) {
+    throw new AppError(
+      401,
+      "INVALID_REFRESH_TOKEN",
+      "Invalid or expired refresh token"
+    );
+  }
+
+  const db = await connectDB();
+  const users = db.collection("users");
+  const user = await findUserById(users, decoded.sub);
+
+  if (!user || user.tokenVersion !== decoded.tokenVersion) {
+    throw new AppError(
+      401,
+      "INVALID_REFRESH_TOKEN",
+      "Session has expired or been revoked"
+    );
+  }
+
+  return {
+    accessToken: signAccessToken(user),
+    user: serializeUser(user),
+  };
+};
+
+const logout = async ({ accessToken, refreshToken } = {}) => {
+  const { JWT_SECRET } = getEnv();
+
+  const extractVerifiedUserId = (token, expectedType) => {
+    if (!token || typeof token !== "string") {
+      return null;
+    }
+    try {
+      const decoded = jwt.verify(token, JWT_SECRET, { algorithms: ["HS256"] });
+      if (
+        decoded &&
+        decoded.type === expectedType &&
+        typeof decoded.sub === "string"
+      ) {
+        return decoded.sub;
+      }
+    } catch {
+      return null;
+    }
+    return null;
+  };
+
+  const userId =
+    extractVerifiedUserId(accessToken, "access") ||
+    extractVerifiedUserId(refreshToken, "refresh");
+
+  if (userId) {
+    try {
+      const db = await connectDB();
+      const users = db.collection("users");
+      const user = await findUserById(users, userId);
+      if (user) {
+        await users.updateOne(
+          { _id: user._id },
+          {
+            $inc: { tokenVersion: 1 },
+            $set: { updatedAt: new Date() },
+          }
+        );
+      }
+    } catch {
+      // Best-effort revocation; caller still clears the refresh cookie.
+    }
+  }
+
+  return { msg: "Signed out successfully" };
+};
+
+const forgotPassword = async (email, options = {}) => {
+  const normalizedEmail = String(email).trim().toLowerCase();
+  const db = await connectDB();
+  const users = db.collection("users");
+
+  const user = await users.findOne({ email: normalizedEmail });
+  if (!user || user.provider !== "local") {
+    return { msg: GENERIC_FORGOT_PASSWORD_MSG };
+  }
+
+  const now = new Date();
+  if (
+    user.resetRequestedAt &&
+    now.getTime() - new Date(user.resetRequestedAt).getTime() < RESET_COOLDOWN_MS
+  ) {
+    return { msg: GENERIC_FORGOT_PASSWORD_MSG };
+  }
+
+  const rawToken = generateResetToken();
+  const tokenHash = hashToken(rawToken);
+  const resetExpires = new Date(now.getTime() + RESET_TOKEN_TTL_MS);
+
+  await users.updateOne(
+    { _id: user._id },
+    {
+      $set: {
+        resetTokenHash: tokenHash,
+        resetExpires,
+        resetRequestedAt: now,
+        updatedAt: now,
+      },
+    }
+  );
+
+  const { FRONTEND_URL, GMAIL_USER, NODE_ENV } = getEnv();
+  const frontendBase = String(FRONTEND_URL || "").replace(/\/+$/, "");
+  const resetUrl = `${frontendBase}/reset-password?token=${encodeURIComponent(
+    rawToken
+  )}&email=${encodeURIComponent(normalizedEmail)}`;
+
+  const greetingName = user.name || "there";
+  const safeName = escapeHtml(greetingName);
+  const safeResetUrl = escapeHtml(resetUrl);
+
+  const mailOptions = {
+    ...(GMAIL_USER ? { from: `"PassOP" <${GMAIL_USER}>` } : {}),
+    to: normalizedEmail,
+    subject: "Reset your PassOP master password",
+    text: [
+      `Hi ${greetingName},`,
+      "",
+      "We received a request to reset your PassOP master password.",
+      "Use the link below within 15 minutes to choose a new master password:",
+      resetUrl,
+      "",
+      "Important: Because PassOP uses zero-knowledge encryption, we cannot recover or decrypt your existing vault without your current master password. Completing this reset will re-initialize your vault and delete previously encrypted entries.",
+      "",
+      "If you did not request a password reset, you can safely ignore this email and your vault will remain unchanged.",
+    ].join("\n"),
+    html: [
+      '<div style="font-family: -apple-system, BlinkMacSystemFont, \'Segoe UI\', Roboto, sans-serif; max-width: 560px; margin: 0 auto; padding: 24px; color: #1f2937; background-color: #ffffff; border: 1px solid #e5e7eb; border-radius: 10px;">',
+      '  <h2 style="margin: 0 0 16px; color: #059669; font-size: 22px;">PassOP Master Password Reset</h2>',
+      `  <p style="margin: 0 0 12px; line-height: 1.6;">Hi ${safeName},</p>`,
+      '  <p style="margin: 0 0 20px; line-height: 1.6;">We received a request to reset your PassOP master password. Click the button below to set a new master password. This link expires in <strong>15 minutes</strong>.</p>',
+      '  <div style="margin: 24px 0; text-align: center;">',
+      `    <a href="${safeResetUrl}" style="display: inline-block; background-color: #059669; color: #ffffff; text-decoration: none; font-weight: 600; padding: 12px 24px; border-radius: 8px;">Reset Master Password</a>`,
+      "  </div>",
+      '  <p style="margin: 0 0 12px; font-size: 13px; line-height: 1.6; color: #4b5563; background-color: #fef3c7; border: 1px solid #fde68a; border-radius: 6px; padding: 12px;"><strong>Zero-knowledge notice:</strong> PassOP never stores your master password and cannot decrypt your existing vault. Completing a master password reset will re-initialize your zero-knowledge vault and remove previously stored encrypted entries.</p>',
+      '  <p style="margin: 16px 0 0; font-size: 13px; line-height: 1.5; color: #6b7280;">If you did not request this reset, you can safely ignore this email. Your account and vault will remain unchanged.</p>',
+      "</div>",
+    ].join("\n"),
+  };
+
+  const sendMail = options.sendMail || customMailSender || defaultSendMail;
+
+  try {
+    await sendMail(mailOptions);
+  } catch (err) {
+    await users.updateOne(
+      { _id: user._id, resetTokenHash: tokenHash },
+      {
+        $unset: {
+          resetTokenHash: "",
+          resetExpires: "",
+          resetRequestedAt: "",
+        },
+      }
+    );
+    if (NODE_ENV !== "test") {
+      console.error(
+        "Failed to send password reset email:",
+        err && err.message ? err.message : "Unknown error"
+      );
+    }
+    return { msg: GENERIC_FORGOT_PASSWORD_MSG };
+  }
+
+  return { msg: GENERIC_FORGOT_PASSWORD_MSG };
+};
+
+const resetPassword = async ({
+  email,
+  token,
+  authHash,
+  kdfSalt,
+  kdfIterations,
+  keyCheck,
+}) => {
+  const normalizedEmail = String(email).trim().toLowerCase();
+  const db = await connectDB();
+  const users = db.collection("users");
+
+  const tokenHash = hashToken(token);
+  const passwordHash = await hashAuthVerifier(authHash);
+  const now = new Date();
+
+  const updatedUser = await users.findOneAndUpdate(
+    {
+      email: normalizedEmail,
+      provider: "local",
+      resetTokenHash: tokenHash,
+      resetExpires: { $gt: now },
+    },
+    {
+      $set: {
+        passwordHash,
+        kdfSalt,
+        kdfIterations,
+        keyCheck,
+        hasVaultKey: true,
+        updatedAt: now,
+      },
+      $inc: { tokenVersion: 1 },
+      $unset: {
+        resetTokenHash: "",
+        resetExpires: "",
+        resetRequestedAt: "",
+      },
+    },
+    { returnDocument: "after" }
+  );
+
+  if (!updatedUser) {
+    throw new AppError(
+      400,
+      "INVALID_RESET_TOKEN",
+      "Invalid or expired reset token"
+    );
+  }
+
+  await db
+    .collection("passwords")
+    .deleteMany({ userId: String(updatedUser._id) });
+
+  return {
+    msg: "Password reset successful. Your vault has been re-initialized.",
+  };
+};
+
+module.exports = {
+  DEFAULT_KDF_ITERATIONS,
+  RESET_TOKEN_TTL_MS,
+  RESET_COOLDOWN_MS,
+  setGoogleVerifier,
+  setMailSender,
+  serializeUser,
+  getRefreshCookieOptions,
+  getClearRefreshCookieOptions,
+  getKdfParams,
+  signup,
+  login,
+  googleLogin,
+  setupVaultKey,
+  refresh,
+  logout,
+  forgotPassword,
+  resetPassword,
+};

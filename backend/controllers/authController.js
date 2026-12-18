@@ -1,51 +1,134 @@
 const authService = require("../services/authService");
 
-const signup = async (req, res) => {
-  try {
-    const { name, email, password } = req.body;
-    const result = await authService.signup(name?.trim(), email?.trim(), password?.trim());
-    res.status(201).json(result);
-  } catch (err) {
-    res.status(err.message === "User already exists" ? 409 : 400).json({ msg: err.message });
-  }
-};
+const REFRESH_COOKIE_NAME = "passop_refresh";
 
-const login = async (req, res) => {
+const kdfParams = async (req, res, next) => {
   try {
-    const { email, password } = req.body;
-    const result = await authService.login(email?.trim(), password?.trim());
+    const result = await authService.getKdfParams(req.body.email);
     res.status(200).json(result);
   } catch (err) {
-    res.status(401).json({ msg: err.message });
+    next(err);
   }
 };
 
-const forgotPassword = async (req, res) => {
+const signup = async (req, res, next) => {
+  try {
+    const result = await authService.signup(req.body);
+    res.status(201).json(result);
+  } catch (err) {
+    next(err);
+  }
+};
+
+const login = async (req, res, next) => {
+  try {
+    const { accessToken, refreshToken, user } = await authService.login(
+      req.body
+    );
+    res.cookie(
+      REFRESH_COOKIE_NAME,
+      refreshToken,
+      authService.getRefreshCookieOptions()
+    );
+    res.set("Cache-Control", "no-store, private");
+    res.status(200).json({ accessToken, user });
+  } catch (err) {
+    next(err);
+  }
+};
+
+const googleLogin = async (req, res, next) => {
+  try {
+    const { accessToken, refreshToken, user } = await authService.googleLogin(
+      req.body.credential
+    );
+    res.cookie(
+      REFRESH_COOKIE_NAME,
+      refreshToken,
+      authService.getRefreshCookieOptions()
+    );
+    res.set("Cache-Control", "no-store, private");
+    res.status(200).json({ accessToken, user });
+  } catch (err) {
+    next(err);
+  }
+};
+
+const setupVaultKey = async (req, res, next) => {
+  try {
+    const result = await authService.setupVaultKey(req.user.id, req.body);
+    res.status(200).json(result);
+  } catch (err) {
+    next(err);
+  }
+};
+
+const refresh = async (req, res, next) => {
+  try {
+    const refreshToken = req.cookies
+      ? req.cookies[REFRESH_COOKIE_NAME]
+      : undefined;
+    const { accessToken, user } = await authService.refresh(refreshToken);
+    res.set("Cache-Control", "no-store, private");
+    res.status(200).json({ accessToken, user });
+  } catch (err) {
+    next(err);
+  }
+};
+
+const logout = async (req, res, next) => {
+  try {
+    const authHeader = req.headers.authorization;
+    const accessToken =
+      typeof authHeader === "string" && authHeader.startsWith("Bearer ")
+        ? authHeader.slice(7).trim()
+        : undefined;
+    const refreshToken = req.cookies
+      ? req.cookies[REFRESH_COOKIE_NAME]
+      : undefined;
+
+    const result = await authService.logout({ accessToken, refreshToken });
+    res.clearCookie(
+      REFRESH_COOKIE_NAME,
+      authService.getClearRefreshCookieOptions()
+    );
+    res.set("Cache-Control", "no-store, private");
+    res.status(200).json(result);
+  } catch (err) {
+    next(err);
+  }
+};
+
+const forgotPassword = async (req, res, next) => {
   try {
     const result = await authService.forgotPassword(req.body.email);
-    res.json(result);
+    res.status(200).json(result);
   } catch (err) {
-    res.status(404).json({ msg: err.message });
+    next(err);
   }
 };
 
-const resetPassword = async (req, res) => {
+const resetPassword = async (req, res, next) => {
   try {
-    const { email, token, newPassword } = req.body;
-    const result = await authService.resetPassword(email, token, newPassword);
-    res.json(result);
+    const result = await authService.resetPassword(req.body);
+    res.clearCookie(
+      REFRESH_COOKIE_NAME,
+      authService.getClearRefreshCookieOptions()
+    );
+    res.status(200).json(result);
   } catch (err) {
-    res.status(400).json({ msg: err.message });
+    next(err);
   }
 };
 
-const googleLogin = async (req, res) => {
-  try {
-    const result = await authService.googleLogin(req.body.token);
-    res.json(result);
-  } catch (err) {
-    res.status(401).json({ msg: "Google Authentication failed" });
-  }
+module.exports = {
+  kdfParams,
+  signup,
+  login,
+  googleLogin,
+  setupVaultKey,
+  refresh,
+  logout,
+  forgotPassword,
+  resetPassword,
 };
-
-module.exports = { signup, login, forgotPassword, resetPassword, googleLogin };

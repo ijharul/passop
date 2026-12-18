@@ -1,110 +1,157 @@
-import React, { useState, useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { Loader2 } from "lucide-react";
+import { useAuth } from "./context/AuthContext";
 import Navbar from "./components/Navbar";
-import Manager from "./components/Manager";
 import Footer from "./components/Footer";
 import Login from "./components/Login";
 import Signup from "./components/Signup";
 import ForgotPassword from "./components/ForgotPassword";
 import ResetPassword from "./components/ResetPassword";
+import VaultSetup from "./components/VaultSetup";
 import LockScreen from "./components/LockScreen";
-import { GoogleOAuthProvider } from '@react-oauth/google';
-import { ToastContainer } from "react-toastify";
-import { motion, AnimatePresence } from "framer-motion";
-import "react-toastify/dist/ReactToastify.css";
+import Manager from "./components/Manager";
+
+const INACTIVITY_LIMIT_MS = 60 * 1000;
+const ACTIVITY_THROTTLE_MS = 2000;
 
 function App() {
-  const [token, setToken] = useState(localStorage.getItem("token"));
+  const {
+    isBootstrapping,
+    isAuthenticated,
+    needsVaultSetup,
+    isLocked,
+    isUnlocked,
+    lockVault,
+  } = useAuth();
+
   const [view, setView] = useState(() => {
-    if (window.location.pathname.startsWith("/reset-password")) return "reset-password";
+    if (window.location.pathname.startsWith("/reset-password")) {
+      return "reset-password";
+    }
     return "login";
   });
-  const [isLocked, setIsLocked] = useState(sessionStorage.getItem("isLocked") === "true");
 
-  useEffect(() => {
-    sessionStorage.setItem("isLocked", isLocked);
-  }, [isLocked]);
-
-  useEffect(() => {
-    if (!token) return;
-    let timeout;
-    const INACTIVITY_LIMIT = 60 * 1000; // 1 minute
-    const resetTimer = () => {
-      if (timeout) clearTimeout(timeout);
-      timeout = setTimeout(() => setIsLocked(true), INACTIVITY_LIMIT);
-    };
-    const events = ["mousedown", "mousemove", "keydown", "click", "scroll", "touchstart"];
-    events.forEach(event => window.addEventListener(event, resetTimer));
-    resetTimer();
-    return () => {
-      if (timeout) clearTimeout(timeout);
-      events.forEach(event => window.removeEventListener(event, resetTimer));
-    };
-  }, [token]);
-
-  useEffect(() => {
-    const handleStorage = () => setToken(localStorage.getItem("token"));
-    window.addEventListener("storage", handleStorage);
-    return () => window.removeEventListener("storage", handleStorage);
+  const handleNavigateHome = useCallback(() => {
+    if (window.location.pathname.startsWith("/reset-password")) {
+      window.history.replaceState({}, "", "/");
+    }
+    setView("login");
   }, []);
 
+  // Throttled inactivity auto-lock: active ONLY while the vault is unlocked
+  useEffect(() => {
+    if (!isUnlocked) {
+      return undefined;
+    }
+
+    let timeoutId = null;
+    let lastResetAt = 0;
+
+    const scheduleLock = () => {
+      if (timeoutId !== null) {
+        window.clearTimeout(timeoutId);
+      }
+      timeoutId = window.setTimeout(() => {
+        lockVault();
+      }, INACTIVITY_LIMIT_MS);
+    };
+
+    const handleActivity = () => {
+      const now = Date.now();
+      if (now - lastResetAt < ACTIVITY_THROTTLE_MS) {
+        return;
+      }
+      lastResetAt = now;
+      scheduleLock();
+    };
+
+    const events = ["mousedown", "mousemove", "keydown", "click", "scroll", "touchstart"];
+    for (const evt of events) {
+      window.addEventListener(evt, handleActivity, { passive: true });
+    }
+
+    lastResetAt = Date.now();
+    scheduleLock();
+
+    return () => {
+      if (timeoutId !== null) {
+        window.clearTimeout(timeoutId);
+      }
+      for (const evt of events) {
+        window.removeEventListener(evt, handleActivity);
+      }
+    };
+  }, [isUnlocked, lockVault]);
+
+  const renderMainContent = () => {
+    if (isBootstrapping) {
+      return (
+        <div className="flex-1 flex flex-col items-center justify-center gap-3 py-16 text-[#71717A] fade-in">
+          <Loader2 className="w-5 h-5 animate-spin text-[#2563EB]" />
+          <p className="text-sm font-medium">Loading vault…</p>
+        </div>
+      );
+    }
+
+    if (view === "reset-password") {
+      return (
+        <div className="flex-1 flex items-center justify-center px-4 py-10">
+          <div className="w-full max-w-md fade-in">
+            <ResetPassword onDone={handleNavigateHome} />
+          </div>
+        </div>
+      );
+    }
+
+    if (!isAuthenticated) {
+      return (
+        <div className="flex-1 flex items-center justify-center px-4 py-10">
+          <div className="w-full max-w-md fade-in">
+            {view === "login" && <Login setView={setView} />}
+            {view === "signup" && <Signup setView={setView} />}
+            {view === "forgot-password" && <ForgotPassword setView={setView} />}
+          </div>
+        </div>
+      );
+    }
+
+    if (needsVaultSetup) {
+      return (
+        <div className="flex-1 flex items-center justify-center px-4 py-10">
+          <div className="w-full max-w-md fade-in">
+            <VaultSetup />
+          </div>
+        </div>
+      );
+    }
+
+    if (isLocked) {
+      return (
+        <div className="flex-1 flex items-center justify-center px-4 py-10">
+          <div className="w-full max-w-md fade-in">
+            <LockScreen />
+          </div>
+        </div>
+      );
+    }
+
+    if (isUnlocked) {
+      return (
+        <div className="w-full flex-1 fade-in">
+          <Manager />
+        </div>
+      );
+    }
+
+    return null;
+  };
+
   return (
-    <GoogleOAuthProvider clientId={import.meta.env.VITE_GOOGLE_CLIENT_ID || "PASTE_YOUR_GOOGLE_CLIENT_ID_HERE"}>
-      <div className="flex flex-col min-h-screen bg-[#020617] text-slate-100 font-sans selection:bg-emerald-500/30 overflow-x-hidden">
-        <ToastContainer theme="dark" position="bottom-right" />
-        
-        <Navbar />
-        
-        <main className="flex-1 flex items-center justify-center p-4 relative">
-          <AnimatePresence mode="wait">
-            {!token ? (
-              <motion.div 
-                key="auth"
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.95 }}
-                transition={{ duration: 0.3 }}
-                className="w-full max-w-[420px]"
-              >
-                {view === "login" && <Login setShowView={setView} />}
-                {view === "signup" && <Signup setShowView={setView} />}
-                {view === "forgot-password" && <ForgotPassword setShowView={setView} />}
-                {view === "reset-password" && <ResetPassword setShowView={setView} />}
-              </motion.div>
-            ) : (
-              <div className="w-full h-full relative">
-                <AnimatePresence>
-                  {isLocked ? (
-                    <motion.div
-                      key="locked"
-                      initial={{ opacity: 0, scale: 0.95 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, scale: 1.05 }}
-                      transition={{ duration: 0.3 }}
-                      className="absolute inset-0 z-[100]"
-                    >
-                      <LockScreen onUnlock={() => setIsLocked(false)} />
-                    </motion.div>
-                  ) : (
-                    <motion.div
-                      key="vault"
-                      initial={{ opacity: 0, scale: 1.05 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, scale: 0.95 }}
-                      transition={{ duration: 0.3 }}
-                      className="w-full h-full"
-                    >
-                      <Manager />
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
-            )}
-          </AnimatePresence>
-        </main>
-        
-        <Footer />
-      </div>
-    </GoogleOAuthProvider>
+    <div className="min-h-screen flex flex-col bg-[#F6F5F0] text-[#18181B] font-sans antialiased selection:bg-blue-600/15 selection:text-[#18181B]">
+      <Navbar onNavigateHome={handleNavigateHome} />
+      <main className="flex-1 w-full flex flex-col">{renderMainContent()}</main>
+      <Footer />
+    </div>
   );
 }
 

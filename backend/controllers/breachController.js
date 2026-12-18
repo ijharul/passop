@@ -1,15 +1,14 @@
 const breachService = require("../services/breachService");
 
-const checkPasswordBreach = async (req, res) => {
+const getBreachRange = async (req, res, next) => {
   try {
-    const { password } = req.body;
-    if (!password) return res.status(400).json({ msg: "Password required" });
-
-    const result = await breachService.checkPasswordBreach(password);
-    res.json(result);
+    const result = await breachService.fetchBreachRange(req.params.prefix);
+    res.status(200).json(result);
   } catch (err) {
-    res.status(500).json({ msg: "Breach check failed" });
+    next(err);
   }
 };
 
-module.exports = { checkPasswordBreach };
+module.exports = {
+  getBreachRange,
+};

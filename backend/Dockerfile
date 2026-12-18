@@ -1,21 +1,20 @@
-# Use official Node.js image
-FROM node:18-alpine
+FROM node:22-alpine
 
-# Create app directory
-WORKDIR /usr/src/app
+WORKDIR /app
 
-# Install app dependencies
+ENV NODE_ENV=production
+ENV PORT=3000
+
 COPY package*.json ./
-RUN npm install --production
+RUN npm ci --omit=dev && npm cache clean --force
 
-# Bundle app source
-COPY . .
+COPY --chown=node:node . .
 
-# Expose port (3000 as configured in server.js)
+USER node
+
 EXPOSE 3000
 
-# Set environment to production
-ENV NODE_ENV=production
+HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
+  CMD wget -qO- http://127.0.0.1:3000/health || exit 1
 
-# Run the application
-CMD [ "npm", "start" ]
+CMD ["node", "server.js"]

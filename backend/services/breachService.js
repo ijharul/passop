@@ -1,22 +1,70 @@
-const { getSha1Hash } = require("../utils/cryptoUtils");
+const AppError = require("../utils/AppError");
 
-const checkPasswordBreach = async (password) => {
-  const hash = getSha1Hash(password);
-  const prefix = hash.substring(0, 5);
-  const suffix = hash.substring(5);
+const HASH_PREFIX_REGEX = /^[0-9A-Fa-f]{5}$/;
+const HIBP_TIMEOUT_MS = 8000;
 
-  const response = await fetch(`https://api.pwnedpasswords.com/range/${prefix}`);
-  const data = await response.text();
+let customFetchImpl = null;
 
-  const lines = data.split('\n');
-  const match = lines.find(line => line.trim().startsWith(suffix));
-
-  if (match) {
-    const count = match.split(':')[1];
-    return { breached: true, count: parseInt(count) };
-  }
-
-  return { breached: false };
+const setFetchImpl = (fn) => {
+  customFetchImpl = typeof fn === "function" ? fn : null;
 };
 
-module.exports = { checkPasswordBreach };
+const fetchBreachRange = async (prefix) => {
+  if (typeof prefix !== "string" || !HASH_PREFIX_REGEX.test(prefix)) {
+    throw new AppError(
+      400,
+      "INVALID_HASH_PREFIX",
+      "Prefix must be a 5-character hexadecimal SHA-1 hash prefix"
+    );
+  }
+
+  const normalizedPrefix = prefix.toUpperCase();
+  const fetchFn = customFetchImpl || globalThis.fetch;
+
+  let response;
+  try {
+    response = await fetchFn(
+      `https://api.pwnedpasswords.com/range/${normalizedPrefix}`,
+      {
+        method: "GET",
+        headers: {
+          "Add-Padding": "true",
+          "User-Agent": "PassOP-ZeroKnowledge-Vault",
+        },
+        signal: AbortSignal.timeout(HIBP_TIMEOUT_MS),
+      }
+    );
+  } catch {
+    throw new AppError(
+      502,
+      "BREACH_UPSTREAM_ERROR",
+      "Breach verification service is currently unavailable"
+    );
+  }
+
+  if (!response || !response.ok) {
+    throw new AppError(
+      502,
+      "BREACH_UPSTREAM_ERROR",
+      "Breach verification service is currently unavailable"
+    );
+  }
+
+  let range;
+  try {
+    range = await response.text();
+  } catch {
+    throw new AppError(
+      502,
+      "BREACH_UPSTREAM_ERROR",
+      "Breach verification service is currently unavailable"
+    );
+  }
+
+  return { range };
+};
+
+module.exports = {
+  fetchBreachRange,
+  setFetchImpl,
+};

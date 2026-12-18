@@ -1,45 +1,56 @@
-require("dotenv").config();
+const { validateEnv } = require("./config/env");
+const { connectDB, closeDB, ensureIndexes } = require("./config/db");
+const { createApp } = require("./app");
 
-const express = require("express");
-const cors = require("cors");
-const bodyParser = require("body-parser");
+const SHUTDOWN_TIMEOUT_MS = 10000;
 
-const authRoutes = require("./routes/authRoutes");
-const passwordRoutes = require("./routes/passwordRoutes");
+const startServer = async () => {
+  const env = validateEnv();
+  await connectDB();
+  await ensureIndexes();
 
-const app = express();
-const { apiLimiter } = require("./middleware/rateLimiter");
+  const app = createApp();
+  const server = app.listen(env.PORT, () => {
+    console.log(
+      `PassOP API server listening on port ${env.PORT} (${env.NODE_ENV})`
+    );
+  });
 
-// Apply rate limiter to all requests
-app.use(apiLimiter);
+  let shuttingDown = false;
 
-// CORS 
-app.use(cors({
-  origin: function (origin, callback) {
-    const allowedOrigins = [
-      "http://localhost:5173",
-      "http://localhost:5174",
-      "http://localhost:5175",
-      "http://localhost:5176"
-    ];
-    if (!origin || allowedOrigins.includes(origin) || origin.endsWith(".vercel.app")) {
-      callback(null, true);
-    } else {
-      callback(new Error("Not allowed by CORS"));
+  const shutdown = (signal) => {
+    if (shuttingDown) {
+      return;
     }
-  },
-  methods: ["GET", "POST", "DELETE", "PUT"],
-  credentials: true
-}));
+    shuttingDown = true;
+    console.log(`Received ${signal}. Shutting down gracefully...`);
 
+    const forceExitTimer = setTimeout(() => {
+      console.error("Graceful shutdown timed out. Forcing exit.");
+      process.exit(1);
+    }, SHUTDOWN_TIMEOUT_MS);
+    forceExitTimer.unref();
 
-app.use(bodyParser.json());
+    server.close(async (closeErr) => {
+      if (closeErr) {
+        console.error("Error closing HTTP server:", closeErr.message);
+      }
+      try {
+        await closeDB();
+      } catch (dbErr) {
+        console.error("Error closing database connection:", dbErr.message);
+        process.exit(1);
+      }
+      process.exit(closeErr ? 1 : 0);
+    });
+  };
 
-// routes
-app.use("/", authRoutes);
-app.use("/", passwordRoutes);
+  process.on("SIGTERM", () => shutdown("SIGTERM"));
+  process.on("SIGINT", () => shutdown("SIGINT"));
+};
 
-// server start
-app.listen(process.env.PORT, () => {
-  console.log("Server running on port", process.env.PORT);
+startServer().catch((err) => {
+  const message = err && err.message ? err.message : "Unknown startup error";
+  console.error("Failed to start PassOP API server:", message);
+  process.exit(1);
 });

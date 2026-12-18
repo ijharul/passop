@@ -1,34 +1,65 @@
 const passwordService = require("../services/passwordService");
 
-const getPasswords = async (req, res) => {
+const getPasswords = async (req, res, next) => {
   try {
-    const result = await passwordService.getAllPasswords(req.user.email);
-    res.json(result);
+    const result = await passwordService.getAllPasswords(req.user.id);
+    res.set("Cache-Control", "no-store, private");
+    res.status(200).json(result);
   } catch (err) {
-    res.status(500).json({ msg: "Server error" });
+    next(err);
   }
 };
 
-const addPassword = async (req, res) => {
+const createPassword = async (req, res, next) => {
   try {
-    const result = await passwordService.savePassword(req.user.email, req.body);
-    res.json(result);
+    const result = await passwordService.createPassword(req.user.id, req.body);
+    res.status(201).json(result);
   } catch (err) {
-    res.status(500).json({ msg: "Server error" });
+    next(err);
   }
 };
 
-const deletePassword = async (req, res) => {
+const updatePassword = async (req, res, next) => {
   try {
-    const result = await passwordService.deletePassword(req.user.email, req.body.id);
-    res.json(result);
+    const result = await passwordService.updatePassword(
+      req.user.id,
+      req.params.id,
+      req.body
+    );
+    res.status(200).json(result);
   } catch (err) {
-    res.status(500).json({ msg: "Server error" });
+    next(err);
+  }
+};
+
+const deletePassword = async (req, res, next) => {
+  try {
+    const result = await passwordService.deletePassword(
+      req.user.id,
+      req.params.id
+    );
+    res.status(200).json(result);
+  } catch (err) {
+    next(err);
+  }
+};
+
+const importPasswords = async (req, res, next) => {
+  try {
+    const result = await passwordService.importPasswords(
+      req.user.id,
+      req.body.items
+    );
+    res.status(200).json(result);
+  } catch (err) {
+    next(err);
   }
 };
 
 module.exports = {
   getPasswords,
-  addPassword,
-  deletePassword
+  createPassword,
+  updatePassword,
+  deletePassword,
+  importPasswords,
 };

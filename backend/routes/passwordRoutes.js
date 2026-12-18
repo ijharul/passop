@@ -1,22 +1,42 @@
 const express = require("express");
+const auth = require("../middleware/auth");
+const {
+  validateBody,
+  validateParams,
+  entryIdParamSchema,
+  vaultEntrySchema,
+  vaultEntryUpdateSchema,
+  vaultImportSchema,
+} = require("../middleware/validate");
+const passwordController = require("../controllers/passwordController");
+
 const router = express.Router();
 
-//middleware import
-const auth = require("../middleware/auth");
-
-// controllers import
-const {
-  getPasswords,
-  addPassword,
-  deletePassword
-} = require("../controllers/passwordController");
-const { checkPasswordBreach } = require("../controllers/breachController");
-const { validatePasswordEntry } = require("../middleware/validate");
-
-// routes
-router.get("/getpasswords", auth, getPasswords);
-router.post("/savepassword", auth, validatePasswordEntry, addPassword);
-router.delete("/deletepassword", auth, deletePassword);
-router.post("/check-breach", auth, checkPasswordBreach);
+router.get("/", auth, passwordController.getPasswords);
+router.post(
+  "/",
+  auth,
+  validateBody(vaultEntrySchema),
+  passwordController.createPassword
+);
+router.post(
+  "/import",
+  auth,
+  validateBody(vaultImportSchema),
+  passwordController.importPasswords
+);
+router.put(
+  "/:id",
+  auth,
+  validateParams(entryIdParamSchema),
+  validateBody(vaultEntryUpdateSchema),
+  passwordController.updatePassword
+);
+router.delete(
+  "/:id",
+  auth,
+  validateParams(entryIdParamSchema),
+  passwordController.deletePassword
+);
 
 module.exports = router;

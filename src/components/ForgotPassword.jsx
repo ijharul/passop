@@ -1,92 +1,149 @@
-import React, { useState } from "react";
-import { Mail, Loader2, ArrowRight, ArrowLeft } from "lucide-react";
+import { useState } from "react";
+import { ArrowLeft, CheckCircle2, KeyRound, Loader2 } from "lucide-react";
 import { toast } from "react-toastify";
+import { api, ApiError } from "../services/api";
 
-const API_URL = import.meta.env.VITE_API_URL || "https://passop-8ewz.onrender.com";
+const DEFAULT_CONFIRMATION =
+  "If an account exists for that email address, we've sent password reset instructions.";
 
-const ForgotPassword = ({ setShowView }) => {
+export default function ForgotPassword({ setView }) {
   const [email, setEmail] = useState("");
-  const [loading, setLoading] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const [confirmationMessage, setConfirmationMessage] = useState(DEFAULT_CONFIRMATION);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setLoading(true);
+    const normalizedEmail = email.trim().toLowerCase();
+    if (!normalizedEmail) {
+      toast.error("Please enter your email address.");
+      return;
+    }
+
+    setIsSubmitting(true);
     try {
-      const res = await fetch(`${API_URL}/forgot-password`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email })
-      });
-      const data = await res.json();
-      if (res.ok) {
-        toast.success("Security link sent to your email!");
-      } else {
-        toast.error(data.msg || "Request failed");
-      }
+      const res = await api.forgotPassword(normalizedEmail);
+      setConfirmationMessage(res?.message || res?.msg || DEFAULT_CONFIRMATION);
+      setSubmitted(true);
     } catch (err) {
-      toast.error("Network error");
+      const message =
+        err instanceof ApiError
+          ? err.message
+          : err?.message || "Unable to send reset instructions. Please try again.";
+      toast.error(message);
     } finally {
-      setLoading(false);
+      setIsSubmitting(false);
     }
   };
 
   return (
-    <div className="w-full flex flex-col items-center">
-      <div className="w-full bg-[#0f172a] border border-white/10 rounded-2xl p-8 shadow-2xl">
-        <div className="text-center mb-10">
-          <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-emerald-500/10 mb-4">
-            <Mail className="w-6 h-6 text-emerald-500" />
-          </div>
-          <h1 className="text-2xl font-bold text-white mb-1">Reset Master Key</h1>
-          <p className="text-slate-400 text-sm">Enter your email to receive a secure link</p>
-        </div>
+    <section
+      aria-labelledby="forgot-password-heading"
+      className="w-full max-w-[420px] mx-auto bg-white border border-[#E5E3DC] rounded-xl shadow-[0_1px_2px_rgba(24,24,27,0.04)] p-6 sm:p-8 fade-in"
+    >
+      <div className="flex items-center gap-2.5 mb-6">
+        <span
+          className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#18181B] text-white"
+          aria-hidden="true"
+        >
+          <KeyRound className="h-4 w-4" />
+        </span>
+        <span className="text-[15px] font-semibold tracking-tight text-[#18181B]">
+          PassOP
+        </span>
+      </div>
 
-        <form onSubmit={handleSubmit} className="space-y-6">
-          <div className="space-y-1.5">
-            <label htmlFor="forgot-email" className="text-xs font-semibold text-slate-400 uppercase tracking-wider ml-0.5">Email Address</label>
-            <div className="relative">
-              <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4.5 h-4.5 text-slate-500" />
+      {submitted ? (
+        <div>
+          <div
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#F0FDF4] border border-[#BBF7D0] text-[#15803D] mb-4"
+            aria-hidden="true"
+          >
+            <CheckCircle2 className="h-5 w-5" />
+          </div>
+          <h1
+            id="forgot-password-heading"
+            className="text-xl font-semibold tracking-tight text-[#18181B]"
+          >
+            Check your inbox
+          </h1>
+          <p className="mt-2 text-sm text-[#52525B] leading-relaxed">
+            {confirmationMessage}
+          </p>
+          <p className="mt-3 text-xs text-[#71717A] leading-relaxed">
+            If you don&apos;t see the email within a few minutes, check your spam folder before requesting another link.
+          </p>
+          <button
+            type="button"
+            onClick={() => setView?.("login")}
+            className="mt-6 w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm bg-[#18181B] hover:bg-[#27272A] text-white font-medium rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-[#18181B]/15 cursor-pointer"
+          >
+            Back to sign in
+          </button>
+        </div>
+      ) : (
+        <div>
+          <h1
+            id="forgot-password-heading"
+            className="text-xl font-semibold tracking-tight text-[#18181B]"
+          >
+            Reset your password
+          </h1>
+          <p className="mt-1.5 text-sm text-[#52525B] leading-relaxed">
+            Enter the email address for your PassOP account and we&apos;ll send reset instructions.
+          </p>
+
+          <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+            <div>
+              <label
+                htmlFor="forgot-email"
+                className="block text-sm font-medium text-[#18181B] mb-1.5"
+              >
+                Email address
+              </label>
               <input
                 id="forgot-email"
                 name="email"
                 type="email"
+                autoComplete="email"
+                required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="name@company.com"
-                className="w-full h-12 bg-slate-900/50 border border-white/10 rounded-xl pl-12 pr-4 text-sm text-white placeholder:text-slate-600 focus:outline-none focus:border-emerald-500/50 focus:ring-4 focus:ring-emerald-500/5 transition-all"
-                required
+                placeholder="you@example.com"
+                disabled={isSubmitting}
+                className="w-full px-3.5 py-2.5 text-sm bg-[#FAF9F6] border border-[#D6D3CB] text-[#18181B] placeholder:text-[#A1A1AA] rounded-lg focus:bg-white focus:border-[#18181B] focus:ring-2 focus:ring-[#18181B]/10 focus:outline-none transition-colors disabled:opacity-60"
               />
             </div>
+
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm bg-[#18181B] hover:bg-[#27272A] text-white font-medium rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-2 focus:ring-[#18181B]/15 cursor-pointer"
+            >
+              {isSubmitting ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                  <span>Sending...</span>
+                </>
+              ) : (
+                <span>Send reset link</span>
+              )}
+            </button>
+          </form>
+
+          <div className="mt-5 pt-5 border-t border-[#E5E3DC] text-center">
+            <button
+              type="button"
+              onClick={() => setView?.("login")}
+              disabled={isSubmitting}
+              className="inline-flex items-center justify-center gap-1.5 text-sm font-medium text-[#52525B] hover:text-[#18181B] transition-colors disabled:opacity-50 cursor-pointer"
+            >
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              <span>Back to sign in</span>
+            </button>
           </div>
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full h-12 bg-gradient-to-r from-emerald-500 to-blue-600 hover:brightness-110 active:scale-[0.98] transition-all rounded-xl font-bold text-white text-sm flex items-center justify-center gap-2"
-          >
-            {loading ? (
-              <Loader2 className="w-5 h-5 animate-spin" />
-            ) : (
-              <>
-                Send Security Link
-                <ArrowRight className="w-4.5 h-4.5" />
-              </>
-            )}
-          </button>
-        </form>
-
-        <div className="mt-8 pt-6 border-t border-white/5 text-center">
-          <button
-            onClick={() => setShowView("login")}
-            className="text-slate-500 hover:text-white text-xs font-bold transition-colors flex items-center justify-center gap-2 mx-auto"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            Back to Sign In
-          </button>
         </div>
-      </div>
-    </div>
+      )}
+    </section>
   );
-};
-
-export default ForgotPassword;
+}

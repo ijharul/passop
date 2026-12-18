@@ -1,171 +1,220 @@
-import React, { useState } from "react";
-import { LogIn, Mail, Lock, Loader2, ArrowRight } from "lucide-react";
+import { useState } from "react";
+import { Eye, EyeOff, KeyRound, Loader2 } from "lucide-react";
+import { GoogleLogin } from "@react-oauth/google";
 import { toast } from "react-toastify";
-import { GoogleLogin } from '@react-oauth/google';
+import { useAuth } from "../context/AuthContext";
+import { ApiError } from "../services/api";
 
-const API_URL = import.meta.env.VITE_API_URL || "https://passop-8ewz.onrender.com";
+function getErrorMessage(err, fallback) {
+  if (err instanceof ApiError && err.message) {
+    return err.message;
+  }
+  if (err && typeof err.message === "string" && err.message.trim().length > 0) {
+    return err.message;
+  }
+  return fallback;
+}
 
-const Login = ({ setShowView }) => {
-  const [form, setForm] = useState({ email: "", password: "" });
-  const [loading, setLoading] = useState(false);
+export default function Login({ setView }) {
+  const { loginWithPassword, loginWithGoogle } = useAuth();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
 
-  const login = async (e) => {
+  const hasGoogleClient = Boolean(import.meta.env.VITE_GOOGLE_CLIENT_ID);
+  const isBusy = submitting || googleLoading;
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!form.email || !form.password) {
-      toast.warn("Please fill in all fields");
+    if (isBusy) return;
+
+    const normalizedEmail = email.trim().toLowerCase();
+    if (!normalizedEmail || !password) {
+      toast.error("Please enter your email and master password.");
       return;
     }
-    setLoading(true);
+
+    setSubmitting(true);
     try {
-      const res = await fetch(`${API_URL}/login`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form)
-      });
-      const data = await res.json();
-      if (data.token) {
-        localStorage.setItem("token", data.token);
-        sessionStorage.setItem("masterPassword", form.password);
-        sessionStorage.setItem("userEmail", form.email);
-        sessionStorage.setItem("isLocked", "false");
-        toast.success("Welcome back!");
-        setTimeout(() => window.location.href = "/", 1000);
-      } else {
-        toast.error(data.msg || "Login failed");
-      }
+      await loginWithPassword(normalizedEmail, password);
     } catch (err) {
-      toast.error("Network error. Please try again.");
+      toast.error(
+        getErrorMessage(
+          err,
+          "Unable to sign in. Please check your credentials and try again.",
+        ),
+      );
     } finally {
-      setLoading(false);
+      setSubmitting(false);
     }
   };
 
   const handleGoogleSuccess = async (credentialResponse) => {
+    const credential = credentialResponse?.credential;
+    if (!credential) {
+      toast.error("Google sign-in did not return a valid credential.");
+      return;
+    }
+    if (isBusy) return;
+
+    setGoogleLoading(true);
     try {
-      const res = await fetch(`${API_URL}/google-login`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ token: credentialResponse.credential })
-      });
-      const data = await res.json();
-      if (res.ok) {
-        localStorage.setItem("token", data.token);
-        sessionStorage.setItem("masterPassword", data.googleId);
-        sessionStorage.setItem("userEmail", data.email);
-        sessionStorage.setItem("isLocked", "false");
-        toast.success("Logged in with Google!");
-        setTimeout(() => window.location.href = "/", 1000);
-      }
+      await loginWithGoogle(credential);
     } catch (err) {
-      toast.error("Google Login failed");
+      toast.error(
+        getErrorMessage(err, "Google sign-in failed. Please try again."),
+      );
+    } finally {
+      setGoogleLoading(false);
     }
   };
 
   return (
-    <div className="w-full bg-[#0f172a] border border-white/10 rounded-2xl p-8 shadow-xl">
-      <div className="text-center mb-8">
-        <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-emerald-500/10 mb-4">
-          <LogIn className="w-6 h-6 text-emerald-500" />
+    <div className="fade-in w-full max-w-[420px] mx-auto bg-white border border-[#E5E3DC] rounded-xl shadow-[0_1px_2px_rgba(24,24,27,0.04)] p-6 sm:p-8">
+      <div className="mb-6">
+        <div className="flex items-center gap-2.5 mb-5">
+          <div className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[#18181B] text-white">
+            <KeyRound className="h-4.5 w-4.5" aria-hidden="true" />
+          </div>
+          <span className="text-base font-semibold tracking-tight text-[#18181B]">
+            PassOP
+          </span>
         </div>
-        <h1 className="text-2xl font-bold text-white mb-1">Access VaultX</h1>
-        <p className="text-slate-400 text-sm">Secure Entry Protocol</p>
+        <h1 className="text-xl font-semibold tracking-tight text-[#18181B]">
+          Sign in to PassOP
+        </h1>
+        <p className="mt-1 text-sm text-[#71717A]">
+          Decrypt your vault locally on this device.
+        </p>
       </div>
 
-      <form onSubmit={login} className="space-y-5">
+      <form onSubmit={handleSubmit} className="space-y-4">
         <div className="space-y-1.5">
-          <label className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
-            Email Address
+          <label
+            htmlFor="login-email"
+            className="block text-sm font-medium text-[#18181B]"
+          >
+            Email
           </label>
-          <div className="relative">
-            <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4.5 h-4.5 text-slate-500" />
-            <input
-              type="email"
-              value={form.email}
-              onChange={(e) => setForm({ ...form, email: e.target.value })}
-              placeholder="name@example.com"
-              className="w-full h-11 bg-[#1e293b] border border-white/10 rounded-lg pl-12 pr-4 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/50 transition-all"
-              required
-            />
-          </div>
+          <input
+            id="login-email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            required
+            placeholder="you@example.com"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            disabled={isBusy}
+            className="w-full px-3.5 py-2.5 text-sm bg-[#FAF9F6] border border-[#D6D3CB] text-[#18181B] placeholder:text-[#A1A1AA] rounded-lg focus:bg-white focus:border-[#18181B] focus:ring-2 focus:ring-[#18181B]/10 focus:outline-none transition-colors disabled:opacity-60"
+          />
         </div>
 
         <div className="space-y-1.5">
-          <div className="flex justify-between items-center">
-            <label htmlFor="login-password" className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
-              Master Password
+          <div className="flex items-center justify-between gap-2">
+            <label
+              htmlFor="login-password"
+              className="block text-sm font-medium text-[#18181B]"
+            >
+              Master password
             </label>
             <button
               type="button"
-              onClick={() => setShowView('forgot-password')}
-              className="text-[10px] font-bold text-emerald-500 hover:text-emerald-400 transition-colors"
+              onClick={() => setView?.("forgot-password")}
+              disabled={isBusy}
+              className="text-xs font-medium text-[#2563EB] hover:text-[#1D4ED8] transition-colors disabled:opacity-50"
             >
-              FORGOT?
+              Forgot password?
             </button>
           </div>
           <div className="relative">
-            <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-4.5 h-4.5 text-slate-500" />
             <input
               id="login-password"
               name="password"
-              type="password"
-              value={form.password}
-              onChange={(e) => setForm({ ...form, password: e.target.value })}
-              placeholder="••••••••••••"
-              className="w-full h-11 bg-[#1e293b] border border-white/10 rounded-lg pl-12 pr-4 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-emerald-500/50 focus:ring-1 focus:ring-emerald-500/50 transition-all"
+              type={showPassword ? "text" : "password"}
+              autoComplete="current-password"
               required
+              placeholder="Enter your master password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              disabled={isBusy}
+              className="w-full pl-3.5 pr-10 py-2.5 text-sm bg-[#FAF9F6] border border-[#D6D3CB] text-[#18181B] placeholder:text-[#A1A1AA] rounded-lg focus:bg-white focus:border-[#18181B] focus:ring-2 focus:ring-[#18181B]/10 focus:outline-none transition-colors disabled:opacity-60"
             />
+            <button
+              type="button"
+              onClick={() => setShowPassword((prev) => !prev)}
+              aria-label={
+                showPassword ? "Hide master password" : "Show master password"
+              }
+              title={
+                showPassword ? "Hide master password" : "Show master password"
+              }
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-[#71717A] hover:text-[#18181B] transition-colors focus:outline-none focus:ring-2 focus:ring-[#18181B]/15"
+            >
+              {showPassword ? (
+                <EyeOff className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <Eye className="h-4 w-4" aria-hidden="true" />
+              )}
+            </button>
           </div>
         </div>
 
         <button
           type="submit"
-          disabled={loading}
-          className="w-full h-11 bg-gradient-to-r from-emerald-500 to-blue-600 hover:brightness-110 active:scale-[0.99] transition-all rounded-lg font-bold text-white text-sm flex items-center justify-center gap-2"
+          disabled={isBusy}
+          className="w-full py-2.5 px-4 bg-[#18181B] hover:bg-[#27272A] text-white text-sm font-medium rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
         >
-          {loading ? (
-            <Loader2 className="w-5 h-5 animate-spin" />
-          ) : (
+          {submitting ? (
             <>
-              Unlock Vault
-              <ArrowRight className="w-4 h-4" />
+              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              <span>Unlocking vault...</span>
             </>
+          ) : (
+            "Sign in"
           )}
         </button>
-
-        <div className="relative flex items-center py-2">
-          <div className="flex-grow border-t border-white/5"></div>
-          <span className="flex-shrink mx-4 text-[10px] font-bold text-slate-600 uppercase tracking-widest">
-            Identity Provider
-          </span>
-          <div className="flex-grow border-t border-white/5"></div>
-        </div>
-
-        <div className="flex justify-center w-full">
-          <GoogleLogin
-            onSuccess={handleGoogleSuccess}
-            onError={() => toast.error("Google Login Failed")}
-            theme="filled_black"
-            shape="pill"
-            size="large"
-            useOneTap={false}
-            ux_mode="popup"
-          />
-        </div>
       </form>
 
-      <div className="mt-4 pt-5 border-t border-white/5 text-center">
-        <p className="text-slate-400 text-xs">
-          New operative?{" "}
-          <button
-            onClick={() => setShowView("signup")}
-            className="text-emerald-500 hover:text-emerald-400 font-bold transition-colors"
+      {hasGoogleClient && (
+        <>
+          <div className="relative my-6 flex items-center">
+            <div className="flex-grow border-t border-[#E5E3DC]" />
+            <span className="mx-3 text-xs font-medium text-[#71717A]">or</span>
+            <div className="flex-grow border-t border-[#E5E3DC]" />
+          </div>
+
+          <div
+            className={`flex justify-center ${isBusy ? "pointer-events-none opacity-60" : ""}`}
           >
-            Create Vault
+            <GoogleLogin
+              theme="outline"
+              shape="rectangular"
+              text="continue_with"
+              onSuccess={handleGoogleSuccess}
+              onError={() =>
+                toast.error("Google sign-in failed. Please try again.")
+              }
+            />
+          </div>
+        </>
+      )}
+
+      <div className="mt-6 pt-5 border-t border-[#E5E3DC] text-center">
+        <p className="text-sm text-[#52525B]">
+          Don&apos;t have an account?{" "}
+          <button
+            type="button"
+            onClick={() => setView?.("signup")}
+            disabled={isBusy}
+            className="font-medium text-[#2563EB] hover:text-[#1D4ED8] transition-colors disabled:opacity-50"
+          >
+            Create an account
           </button>
         </p>
       </div>
     </div>
   );
-};
-
-export default Login;
+}

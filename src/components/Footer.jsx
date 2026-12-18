@@ -1,16 +1,10 @@
-import React from "react";
-
-const Footer = () => {
+export default function Footer() {
   return (
-    <footer className="h-20 flex-shrink-0 border-t border-white/5 bg-[#020617] flex flex-col items-center justify-center px-6 gap-1">
-      <div className="text-xs font-bold text-slate-500 uppercase tracking-widest">
-        © 2026 VaultX. All rights reserved.
-      </div>
-      <div className="text-[11px] text-slate-600 font-medium italic">
-        Built with <span className="text-rose-500 not-italic">❤️</span> by Ijharul Haque
+    <footer className="border-t border-[#E5E3DC] mt-auto">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-[#71717A]">
+        <p>PassOP · Client-side AES-256-GCM encryption</p>
+        <p>© 2026 PassOP · Built by Ijharul Haque</p>
       </div>
     </footer>
   );
-};
-
-export default Footer;
+}

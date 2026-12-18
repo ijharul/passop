@@ -1,21 +1,58 @@
-const rateLimit = require('express-rate-limit');
+const { rateLimit } = require("express-rate-limit");
 
-// General rate limiter for all API routes
-const apiLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 100, // Limit each IP to 100 requests per windowMs
-  standardHeaders: true,
-  legacyHeaders: false,
-  message: { msg: "Too many requests from this IP, please try again after 15 minutes" }
-});
+const shouldSkip = (req) => Boolean(req.app && req.app.get("disableRateLimit"));
 
-// Stricter rate limiter for Authentication (Login/Signup/Reset)
-const authLimiter = rateLimit({
-  windowMs: 60 * 60 * 1000, // 1 hour
-  max: 10, // Limit each IP to 10 attempts per hour
-  standardHeaders: true,
-  legacyHeaders: false,
-  message: { msg: "Too many login attempts, please try again after an hour" }
-});
+const createApiLimiter = (overrides = {}) =>
+  rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 200,
+    standardHeaders: true,
+    legacyHeaders: false,
+    skip: shouldSkip,
+    message: {
+      msg: "Too many requests, please try again later",
+      code: "RATE_LIMITED",
+    },
+    ...overrides,
+  });
 
-module.exports = { apiLimiter, authLimiter };
+const createAuthLimiter = (overrides = {}) =>
+  rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 30,
+    standardHeaders: true,
+    legacyHeaders: false,
+    skip: shouldSkip,
+    message: {
+      msg: "Too many authentication attempts, please try again later",
+      code: "RATE_LIMITED",
+    },
+    ...overrides,
+  });
+
+const createBreachLimiter = (overrides = {}) =>
+  rateLimit({
+    windowMs: 60 * 1000,
+    limit: 60,
+    standardHeaders: true,
+    legacyHeaders: false,
+    skip: shouldSkip,
+    message: {
+      msg: "Too many breach check requests, please try again shortly",
+      code: "RATE_LIMITED",
+    },
+    ...overrides,
+  });
+
+const apiLimiter = createApiLimiter();
+const authLimiter = createAuthLimiter();
+const breachLimiter = createBreachLimiter();
+
+module.exports = {
+  createApiLimiter,
+  createAuthLimiter,
+  createBreachLimiter,
+  apiLimiter,
+  authLimiter,
+  breachLimiter,
+};

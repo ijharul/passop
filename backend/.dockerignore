@@ -1,6 +1,11 @@
 node_modules
 npm-debug.log
+*.log
 .env
+.env.*
 .git
 Dockerfile
 .dockerignore
+tests
+*.pem
+*.key

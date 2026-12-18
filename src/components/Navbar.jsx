@@ -1,64 +1,65 @@
-import React from "react";
-import { Shield, LogOut, Plus, User } from "lucide-react";
+import { KeyRound, Lock, LogOut } from "lucide-react";
+import { useAuth } from "../context/AuthContext";
 
-const Navbar = () => {
-  const token = localStorage.getItem("token");
-  const userEmail = sessionStorage.getItem("userEmail");
-
-  const handleLogout = () => {
-    localStorage.removeItem("token");
-    sessionStorage.clear();
-    window.location.href = "/";
-  };
-
-  const scrollToAdd = () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
+export default function Navbar({ onNavigateHome }) {
+  const { user, isAuthenticated, isUnlocked, lockVault, logout } = useAuth();
 
   return (
-    <header className="h-[72px] flex-shrink-0 border-b border-white/10 bg-[#020617] px-6 sticky top-0 z-50">
-      <div className="max-w-7xl mx-auto h-full flex justify-between items-center">
-        <div className="flex items-center gap-3 cursor-pointer" onClick={() => window.location.href = "/"}>
-          <div className="w-9 h-9 bg-emerald-500 rounded-lg flex items-center justify-center">
-            <Shield className="text-[#020617] w-5.5 h-5.5" fill="currentColor" />
-          </div>
-          <span className="text-2xl font-bold tracking-tight text-white">
-            Vault<span className="text-emerald-500">X</span>
+    <header className="h-16 bg-white/95 backdrop-blur-sm border-b border-[#E5E3DC] sticky top-0 z-40">
+      <div className="max-w-5xl mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-4">
+        <button
+          type="button"
+          onClick={() => onNavigateHome?.()}
+          className="inline-flex items-center gap-2.5 rounded-lg py-1 pr-1 focus:outline-none focus:ring-2 focus:ring-[#18181B]/15 cursor-pointer"
+        >
+          <span
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#18181B] text-white"
+            aria-hidden="true"
+          >
+            <KeyRound className="h-4 w-4" />
           </span>
-        </div>
+          <span className="text-[15px] font-semibold tracking-tight text-[#18181B]">
+            PassOP
+          </span>
+        </button>
 
-        {token && (
-          <div className="flex items-center gap-6">
-            <button 
-              onClick={scrollToAdd}
-              className="hidden sm:flex items-center gap-2 px-5 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-[#020617] text-sm font-bold rounded-xl transition-all active:scale-[0.98]"
-            >
-              <Plus className="w-4 h-4" />
-              <span>Add Password</span>
-            </button>
-
-            <div className="h-8 w-px bg-white/10 hidden md:block"></div>
-
-            <div className="flex items-center gap-4">
-              <div className="hidden md:flex items-center gap-3 bg-white/5 px-4 py-2 rounded-xl border border-white/5">
-                <User className="w-4 h-4 text-slate-400" />
-                <span className="text-sm text-slate-200 font-medium">{userEmail?.split('@')[0]}</span>
-              </div>
-              
-              <button 
-                onClick={handleLogout}
-                className="flex items-center gap-2 px-4 py-2.5 text-sm font-bold text-rose-400 hover:bg-rose-400/10 rounded-xl border border-rose-400/20 transition-all"
-                title="Exit Vault"
+        {isAuthenticated && (
+          <div className="flex items-center gap-2 sm:gap-2.5">
+            {user?.email && (
+              <span
+                className="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full bg-[#FAF9F6] border border-[#E5E3DC] text-xs text-[#52525B] max-w-[220px] truncate"
+                title={user.email}
               >
-                <LogOut className="w-4 h-4" />
-                <span className="hidden lg:inline">Logout</span>
+                {user.email}
+              </span>
+            )}
+
+            {isUnlocked && (
+              <button
+                type="button"
+                onClick={lockVault}
+                aria-label="Lock vault"
+                title="Lock vault"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs sm:text-[13px] bg-white hover:bg-[#FAF9F6] text-[#18181B] border border-[#D6D3CB] font-medium rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-[#18181B]/15 cursor-pointer"
+              >
+                <Lock className="h-3.5 w-3.5 text-[#52525B]" aria-hidden="true" />
+                <span>Lock</span>
               </button>
-            </div>
+            )}
+
+            <button
+              type="button"
+              onClick={logout}
+              aria-label="Sign out"
+              title="Sign out"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs sm:text-[13px] bg-white hover:bg-[#FAF9F6] text-[#52525B] hover:text-[#18181B] border border-[#D6D3CB] font-medium rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-[#18181B]/15 cursor-pointer"
+            >
+              <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Sign out</span>
+            </button>
           </div>
         )}
       </div>
     </header>
   );
-};
-
-export default Navbar;
+}
