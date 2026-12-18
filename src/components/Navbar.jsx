@@ -7,43 +7,31 @@ export default function Navbar({ onNavigateHome }) {
   const { isDark, toggleTheme } = useTheme();
 
   return (
-    <header className="h-16 bg-white/95 dark:bg-[#161B22]/95 backdrop-blur-md border-b border-slate-200 dark:border-[#2A313C] sticky top-0 z-40 transition-colors">
-      <div className="max-w-6xl mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-3 min-w-0">
-          <button
-            type="button"
-            onClick={() => onNavigateHome?.()}
-            className="inline-flex items-center gap-2.5 rounded-xl py-1 pr-1.5 focus:outline-none focus:ring-3 focus:ring-blue-600/20 dark:focus:ring-blue-500/25 cursor-pointer group"
+    <header className="h-16 bg-white/80 dark:bg-[#0B0F1A]/80 backdrop-blur-md border-b border-slate-200/70 dark:border-white/[0.06] sticky top-0 z-40 transition-colors">
+      <div className="max-w-4xl mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-3">
+        <button
+          type="button"
+          onClick={() => onNavigateHome?.()}
+          className="inline-flex items-center gap-2.5 rounded-xl py-1 pr-1.5 focus:outline-none focus:ring-3 focus:ring-indigo-500/20 cursor-pointer group"
+        >
+          <span
+            className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-indigo-600 dark:bg-indigo-500 group-hover:bg-indigo-700 dark:group-hover:bg-indigo-400 text-white shadow-[0_1px_2px_rgba(79,70,229,0.25)] transition-colors"
+            aria-hidden="true"
           >
-            <span
-              className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-blue-700 dark:bg-blue-600 group-hover:bg-blue-800 dark:group-hover:bg-blue-500 text-white shadow-xs transition-colors"
-              aria-hidden="true"
-            >
-              <ShieldCheck className="h-4.5 w-4.5" />
-            </span>
-            <span className="text-[16px] font-bold tracking-tight text-slate-900 dark:text-[#F0F6FC]">
-              VaultX
-            </span>
-          </button>
+            <ShieldCheck className="h-4.5 w-4.5" />
+          </span>
+          <span className="text-[15px] font-semibold tracking-tight text-slate-900 dark:text-slate-50">
+            VaultX
+          </span>
+        </button>
 
-          {isUnlocked && (
-            <span className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200/90 dark:border-emerald-800/60 text-[11px] font-medium text-emerald-700 dark:text-emerald-300">
-              <span
-                className="h-1.5 w-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400"
-                aria-hidden="true"
-              />
-              Encrypted
-            </span>
-          )}
-        </div>
-
-        <div className="flex items-center gap-2 sm:gap-2.5">
+        <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={toggleTheme}
             aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
             title={isDark ? "Switch to light mode" : "Switch to dark mode"}
-            className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs sm:text-[13px] font-medium rounded-xl bg-slate-100/90 hover:bg-slate-200/80 dark:bg-[#21262D] dark:hover:bg-[#2A313C] text-slate-700 dark:text-slate-200 border border-slate-200/90 dark:border-[#30363D] transition-colors focus:outline-none focus:ring-3 focus:ring-blue-600/20 dark:focus:ring-blue-500/25 cursor-pointer"
+            className="inline-flex items-center gap-1.5 h-8 px-3 text-xs font-medium rounded-full bg-slate-100/90 hover:bg-slate-200/80 dark:bg-white/[0.06] dark:hover:bg-white/[0.12] text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-white/[0.08] transition-all focus:outline-none focus:ring-3 focus:ring-indigo-500/20 cursor-pointer"
           >
             {isDark ? (
               <>
@@ -52,7 +40,7 @@ export default function Navbar({ onNavigateHome }) {
               </>
             ) : (
               <>
-                <Moon className="h-3.5 w-3.5 text-slate-600" aria-hidden="true" />
+                <Moon className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
                 <span className="hidden sm:inline">Dark</span>
               </>
             )}
@@ -61,13 +49,13 @@ export default function Navbar({ onNavigateHome }) {
           {isAuthenticated && (
             <>
               <span
-                className="hidden sm:block h-5 w-px bg-slate-200 dark:bg-[#2A313C]"
+                className="hidden sm:block h-4 w-px bg-slate-200/80 dark:bg-white/[0.08]"
                 aria-hidden="true"
               />
 
               {user?.email && (
                 <span
-                  className="hidden lg:inline-flex items-center px-3 py-1 rounded-full bg-slate-100/80 dark:bg-[#0D1117] border border-slate-200/90 dark:border-[#30363D] text-xs font-medium text-slate-600 dark:text-slate-300 max-w-[220px] truncate"
+                  className="hidden md:inline-flex items-center h-8 px-3 rounded-full bg-slate-100/70 dark:bg-white/[0.04] border border-slate-200/70 dark:border-white/[0.07] text-xs font-medium text-slate-600 dark:text-slate-300 max-w-[200px] truncate"
                   title={user.email}
                 >
                   {user.email}
@@ -80,7 +68,7 @@ export default function Navbar({ onNavigateHome }) {
                   onClick={lockVault}
                   aria-label="Lock vault"
                   title="Lock vault"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs sm:text-[13px] bg-white hover:bg-slate-50 dark:bg-[#21262D] dark:hover:bg-[#2A313C] text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-[#30363D] font-medium rounded-xl transition-colors focus:outline-none focus:ring-3 focus:ring-blue-600/20 dark:focus:ring-blue-500/25 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 h-8 px-3 text-xs font-medium rounded-full bg-white hover:bg-slate-50 dark:bg-white/[0.06] dark:hover:bg-white/[0.12] text-slate-700 dark:text-slate-200 border border-slate-200/90 dark:border-white/[0.09] transition-all focus:outline-none focus:ring-3 focus:ring-indigo-500/20 cursor-pointer"
                 >
                   <Lock
                     className="h-3.5 w-3.5 text-slate-500 dark:text-slate-400"
@@ -95,7 +83,7 @@ export default function Navbar({ onNavigateHome }) {
                 onClick={logout}
                 aria-label="Sign out"
                 title="Sign out"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs sm:text-[13px] bg-white hover:bg-slate-50 dark:bg-[#21262D] dark:hover:bg-[#2A313C] text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-[#F0F6FC] border border-slate-300 dark:border-[#30363D] font-medium rounded-xl transition-colors focus:outline-none focus:ring-3 focus:ring-blue-600/20 dark:focus:ring-blue-500/25 cursor-pointer"
+                className="inline-flex items-center gap-1.5 h-8 px-3 text-xs font-medium rounded-full text-slate-600 hover:text-slate-900 hover:bg-slate-100/90 dark:text-slate-400 dark:hover:text-slate-100 dark:hover:bg-white/[0.08] transition-all focus:outline-none focus:ring-3 focus:ring-indigo-500/20 cursor-pointer"
               >
                 <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Sign out</span>

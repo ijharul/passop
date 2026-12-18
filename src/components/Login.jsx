@@ -1,11 +1,10 @@
 import { useState } from "react";
-import { Eye, EyeOff, Loader2 } from "lucide-react";
+import { Eye, EyeOff, Loader2, ShieldCheck } from "lucide-react";
 import { GoogleLogin } from "@react-oauth/google";
 import { toast } from "react-toastify";
 import { useAuth } from "../context/AuthContext";
 import { useTheme } from "../context/ThemeContext";
 import { ApiError } from "../services/api";
-import AuthLayout from "./AuthLayout";
 
 function getErrorMessage(err, fallback) {
   if (err instanceof ApiError && err.message) {
@@ -75,16 +74,25 @@ export default function Login({ setView }) {
   };
 
   return (
-    <AuthLayout
-      headline="Welcome back to your vault."
-      subheadline="Unlock your encrypted credentials locally in seconds."
+    <section
+      aria-labelledby="login-heading"
+      className="w-full max-w-[420px] mx-auto bg-white/95 dark:bg-[#111827]/95 backdrop-blur-sm border border-slate-200/80 dark:border-white/[0.08] rounded-3xl shadow-[0_8px_30px_rgb(15,23,42,0.06)] dark:shadow-[0_12px_36px_rgb(0,0,0,0.45)] p-7 sm:p-8 transition-colors duration-200"
     >
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-[#F0F6FC]">
-          Sign in to VaultX
+      <div className="text-center mb-7">
+        <div
+          className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 mx-auto mb-4"
+          aria-hidden="true"
+        >
+          <ShieldCheck className="h-5 w-5" />
+        </div>
+        <h1
+          id="login-heading"
+          className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50"
+        >
+          Welcome back
         </h1>
         <p className="mt-1.5 text-sm text-slate-500 dark:text-slate-400">
-          Decrypt your vault locally on this device.
+          Sign in to your VaultX account
         </p>
       </div>
 
@@ -92,9 +100,9 @@ export default function Login({ setView }) {
         <div className="space-y-1.5">
           <label
             htmlFor="login-email"
-            className="block text-sm font-medium text-slate-800 dark:text-slate-200"
+            className="block text-[13px] font-medium text-slate-700 dark:text-slate-300"
           >
-            Email address
+            Email
           </label>
           <input
             id="login-email"
@@ -106,7 +114,7 @@ export default function Login({ setView }) {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             disabled={isBusy}
-            className="w-full px-3.5 py-2.5 text-sm bg-slate-50/80 dark:bg-[#0D1117] border border-slate-300 dark:border-[#30363D] text-slate-900 dark:text-[#F0F6FC] placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-xl focus:bg-white dark:focus:bg-[#0D1117] focus:border-blue-600 dark:focus:border-blue-500 focus:ring-3 focus:ring-blue-600/15 dark:focus:ring-blue-500/20 focus:outline-none transition-colors disabled:opacity-60"
+            className="h-11 w-full px-3.5 rounded-xl bg-slate-50/80 dark:bg-[#0B0F1A]/80 border border-slate-200 dark:border-white/[0.1] text-sm text-slate-900 dark:text-slate-50 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:bg-white dark:focus:bg-[#0B0F1A] focus:border-indigo-500 focus:ring-3 focus:ring-indigo-500/15 focus:outline-none transition-all disabled:opacity-60"
           />
         </div>
 
@@ -114,17 +122,17 @@ export default function Login({ setView }) {
           <div className="flex items-center justify-between gap-2">
             <label
               htmlFor="login-password"
-              className="block text-sm font-medium text-slate-800 dark:text-slate-200"
+              className="block text-[13px] font-medium text-slate-700 dark:text-slate-300"
             >
-              Master password
+              Password
             </label>
             <button
               type="button"
               onClick={() => setView?.("forgot-password")}
               disabled={isBusy}
-              className="text-xs font-medium text-blue-700 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300 transition-colors cursor-pointer disabled:opacity-50"
+              className="text-xs text-indigo-600 hover:text-indigo-700 dark:text-indigo-400 dark:hover:text-indigo-300 font-medium transition-colors cursor-pointer disabled:opacity-50"
             >
-              Forgot password?
+              Forgot?
             </button>
           </div>
           <div className="relative">
@@ -138,7 +146,7 @@ export default function Login({ setView }) {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               disabled={isBusy}
-              className="w-full pl-3.5 pr-10 py-2.5 text-sm bg-slate-50/80 dark:bg-[#0D1117] border border-slate-300 dark:border-[#30363D] text-slate-900 dark:text-[#F0F6FC] placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-xl focus:bg-white dark:focus:bg-[#0D1117] focus:border-blue-600 dark:focus:border-blue-500 focus:ring-3 focus:ring-blue-600/15 dark:focus:ring-blue-500/20 focus:outline-none transition-colors disabled:opacity-60"
+              className="h-11 w-full pl-3.5 pr-11 rounded-xl bg-slate-50/80 dark:bg-[#0B0F1A]/80 border border-slate-200 dark:border-white/[0.1] text-sm text-slate-900 dark:text-slate-50 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:bg-white dark:focus:bg-[#0B0F1A] focus:border-indigo-500 focus:ring-3 focus:ring-indigo-500/15 focus:outline-none transition-all disabled:opacity-60"
             />
             <button
               type="button"
@@ -149,7 +157,7 @@ export default function Login({ setView }) {
               title={
                 showPassword ? "Hide master password" : "Show master password"
               }
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-600/20 cursor-pointer"
+              className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:text-slate-500 dark:hover:text-slate-200 transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500/25 cursor-pointer"
             >
               {showPassword ? (
                 <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -163,12 +171,12 @@ export default function Login({ setView }) {
         <button
           type="submit"
           disabled={isBusy}
-          className="w-full py-2.5 px-4 bg-blue-700 hover:bg-blue-800 dark:bg-blue-600 dark:hover:bg-blue-500 text-white text-sm font-semibold rounded-xl shadow-sm transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-3 focus:ring-blue-600/25 dark:focus:ring-blue-500/30 flex items-center justify-center gap-2"
+          className="mt-1 h-11 w-full bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-400 text-white text-sm font-semibold rounded-xl shadow-[0_1px_2px_rgba(79,70,229,0.25)] transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-3 focus:ring-indigo-500/25 inline-flex items-center justify-center gap-2"
         >
           {submitting ? (
             <>
               <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-              <span>Unlocking vault...</span>
+              <span>Signing in…</span>
             </>
           ) : (
             "Sign in"
@@ -178,12 +186,12 @@ export default function Login({ setView }) {
 
       {hasGoogleClient && (
         <>
-          <div className="relative my-6 flex items-center">
-            <div className="flex-grow border-t border-slate-200 dark:border-[#2A313C]" />
-            <span className="mx-3 text-xs font-medium text-slate-500 dark:text-slate-400">
-              or continue with
+          <div className="relative my-5 flex items-center">
+            <div className="flex-grow border-t border-slate-200/80 dark:border-white/[0.08]" />
+            <span className="mx-3 text-xs text-slate-400 dark:text-slate-500">
+              or
             </span>
-            <div className="flex-grow border-t border-slate-200 dark:border-[#2A313C]" />
+            <div className="flex-grow border-t border-slate-200/80 dark:border-white/[0.08]" />
           </div>
 
           <div
@@ -192,7 +200,7 @@ export default function Login({ setView }) {
             <GoogleLogin
               key={isDark ? "dark" : "light"}
               theme={isDark ? "filled_black" : "outline"}
-              shape="rectangular"
+              shape="pill"
               text="continue_with"
               onSuccess={handleGoogleSuccess}
               onError={() =>
@@ -203,19 +211,17 @@ export default function Login({ setView }) {
         </>
       )}
 
-      <div className="mt-6 pt-5 border-t border-slate-200 dark:border-[#2A313C] text-center">
-        <p className="text-sm text-slate-600 dark:text-slate-400">
-          Don&apos;t have an account?{" "}
-          <button
-            type="button"
-            onClick={() => setView?.("signup")}
-            disabled={isBusy}
-            className="font-semibold text-blue-700 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300 transition-colors cursor-pointer disabled:opacity-50"
-          >
-            Create an account
-          </button>
-        </p>
-      </div>
-    </AuthLayout>
+      <p className="mt-6 text-center text-sm text-slate-500 dark:text-slate-400">
+        Don&apos;t have an account?{" "}
+        <button
+          type="button"
+          onClick={() => setView?.("signup")}
+          disabled={isBusy}
+          className="text-indigo-600 hover:text-indigo-700 dark:text-indigo-400 dark:hover:text-indigo-300 font-medium transition-colors cursor-pointer disabled:opacity-50"
+        >
+          Create one
+        </button>
+      </p>
+    </section>
   );
 }
