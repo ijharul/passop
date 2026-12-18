@@ -22,7 +22,7 @@ const connectDB = async () => {
 
     const mongoClient = new MongoClient(MONGO_URI, {
       maxPoolSize: 20,
-      serverSelectionTimeoutMS: 5000,
+      serverSelectionTimeoutMS: 15000,
       socketTimeoutMS: 45000,
     });
 
@@ -58,14 +58,35 @@ const closeDB = async () => {
 
 const ensureIndexes = async () => {
   const db = await connectDB();
-  await Promise.all([
-    db.collection("users").createIndex({ email: 1 }, { unique: true }),
-    db.collection("users").createIndex({ resetTokenHash: 1 }, { sparse: true }),
-    db
-      .collection("passwords")
-      .createIndex({ userId: 1, id: 1 }, { unique: true }),
-    db.collection("passwords").createIndex({ userId: 1, updatedAt: -1 }),
-  ]);
+  const indexTasks = [
+    () => db.collection("users").createIndex({ email: 1 }, { unique: true }),
+    () =>
+      db
+        .collection("users")
+        .createIndex({ resetTokenHash: 1 }, { sparse: true }),
+    () =>
+      db.collection("passwords").createIndex(
+        { userId: 1, id: 1 },
+        {
+          unique: true,
+          name: "userId_1_id_1_v2",
+          partialFilterExpression: {
+            userId: { $type: "string" },
+            id: { $type: "string" },
+          },
+        }
+      ),
+    () =>
+      db.collection("passwords").createIndex({ userId: 1, updatedAt: -1 }),
+  ];
+
+  const results = await Promise.allSettled(indexTasks.map((fn) => fn()));
+  for (const res of results) {
+    if (res.status === "rejected" && process.env.NODE_ENV !== "test") {
+      const msg = res.reason && res.reason.message ? res.reason.message : res.reason;
+      console.warn("[db] Index creation warning (non-fatal):", msg);
+    }
+  }
 };
 
 const findUserById = async (usersCollection, id) => {

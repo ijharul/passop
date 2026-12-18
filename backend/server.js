@@ -6,15 +6,20 @@ const SHUTDOWN_TIMEOUT_MS = 10000;
 
 const startServer = async () => {
   const env = validateEnv();
-  await connectDB();
-  await ensureIndexes();
-
   const app = createApp();
   const server = app.listen(env.PORT, () => {
     console.log(
       `VaultX API server listening on port ${env.PORT} (${env.NODE_ENV})`
     );
   });
+
+  // Connect and ensure indexes in the background so port binding succeeds immediately on PaaS hosts
+  connectDB()
+    .then(() => ensureIndexes())
+    .catch((err) => {
+      const message = err && err.message ? err.message : "Unknown DB error";
+      console.error("[db] Initial database bootstrap failed:", message);
+    });
 
   let shuttingDown = false;
 
