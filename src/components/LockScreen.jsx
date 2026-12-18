@@ -109,20 +109,32 @@ export default function LockScreen() {
   };
 
   return (
-    <div className="fade-in w-full max-w-[420px] mx-auto bg-white border border-[#E5E3DC] rounded-xl shadow-[0_1px_2px_rgba(24,24,27,0.04)] p-6 sm:p-8">
+    <section
+      aria-labelledby="lock-screen-heading"
+      className="fade-in w-full max-w-[440px] mx-auto bg-white dark:bg-[#161B22] border border-slate-200/90 dark:border-[#2A313C] rounded-2xl shadow-[0_1px_3px_rgba(15,23,42,0.06),0_12px_32px_-12px_rgba(15,23,42,0.10)] dark:shadow-[0_12px_32px_-12px_rgba(0,0,0,0.5)] p-6 sm:p-8"
+    >
       <div className="text-center mb-6">
-        <div className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#FAF9F6] border border-[#E5E3DC] text-[#18181B] mb-4">
+        <div className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 dark:bg-blue-950/50 border border-blue-200/90 dark:border-blue-800/60 text-blue-700 dark:text-blue-400 mb-4">
           <Lock className="h-5 w-5" aria-hidden="true" />
         </div>
-        <h1 className="text-xl font-semibold tracking-tight text-[#18181B]">
+        <h1
+          id="lock-screen-heading"
+          className="text-xl font-bold tracking-tight text-slate-900 dark:text-[#F0F6FC]"
+        >
           Vault locked
         </h1>
-        <p className="mt-1 text-sm text-[#71717A]">
+        <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-400">
           Enter your master password to decrypt your vault.
         </p>
         {user?.email && (
-          <div className="mt-3 inline-flex max-w-full items-center rounded-full bg-[#FAF9F6] border border-[#E5E3DC] px-3 py-1 text-xs font-medium text-[#52525B]">
-            <span className="truncate">{user.email}</span>
+          <div className="mt-3.5 inline-flex max-w-full items-center gap-2 rounded-full bg-slate-100/80 dark:bg-[#0D1117] border border-slate-200/90 dark:border-[#30363D] px-3 py-1 text-xs font-medium text-slate-700 dark:text-slate-300">
+            <span
+              className="h-1.5 w-1.5 rounded-full bg-blue-700 dark:bg-blue-400 shrink-0"
+              aria-hidden="true"
+            />
+            <span className="truncate" title={user.email}>
+              {user.email}
+            </span>
           </div>
         )}
       </div>
@@ -131,7 +143,7 @@ export default function LockScreen() {
         <div className="space-y-1.5">
           <label
             htmlFor="lock-password"
-            className="block text-sm font-medium text-[#18181B]"
+            className="block text-sm font-medium text-slate-800 dark:text-slate-200"
           >
             Master password
           </label>
@@ -153,7 +165,7 @@ export default function LockScreen() {
               }}
               disabled={unlocking || isCoolingDown || signingOut}
               aria-invalid={Boolean(errorMessage) || isCoolingDown}
-              className="w-full pl-3.5 pr-10 py-2.5 text-sm bg-[#FAF9F6] border border-[#D6D3CB] text-[#18181B] placeholder:text-[#A1A1AA] rounded-lg focus:bg-white focus:border-[#18181B] focus:ring-2 focus:ring-[#18181B]/10 focus:outline-none transition-colors disabled:opacity-60"
+              className="w-full pl-3.5 pr-10 py-2.5 text-sm bg-slate-50/80 dark:bg-[#0D1117] border border-slate-300 dark:border-[#30363D] text-slate-900 dark:text-[#F0F6FC] placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-xl focus:bg-white dark:focus:bg-[#0D1117] focus:border-blue-600 dark:focus:border-blue-500 focus:ring-3 focus:ring-blue-600/15 dark:focus:ring-blue-500/20 focus:outline-none transition-colors disabled:opacity-60"
             />
             <button
               type="button"
@@ -164,7 +176,7 @@ export default function LockScreen() {
               title={
                 showPassword ? "Hide master password" : "Show master password"
               }
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-[#71717A] hover:text-[#18181B] transition-colors focus:outline-none focus:ring-2 focus:ring-[#18181B]/15"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-600/20 cursor-pointer"
             >
               {showPassword ? (
                 <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -178,12 +190,15 @@ export default function LockScreen() {
         {isCoolingDown ? (
           <div
             role="alert"
-            className="flex items-start gap-2 rounded-lg bg-[#FFFBEB] border border-[#FDE68A] px-3 py-2.5 text-xs text-[#B45309]"
+            className="flex items-start gap-2 rounded-xl bg-amber-50/90 dark:bg-amber-950/35 border border-amber-300/80 dark:border-amber-700/50 px-3.5 py-2.5 text-xs text-amber-900 dark:text-amber-200"
           >
-            <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
+            <AlertCircle
+              className="h-4 w-4 shrink-0 mt-0.5 text-amber-700 dark:text-amber-400"
+              aria-hidden="true"
+            />
             <p className="leading-relaxed">
               Too many incorrect attempts. Please wait{" "}
-              <span className="font-medium tabular-nums">
+              <span className="font-semibold tabular-nums">
                 {cooldownSeconds}s
               </span>{" "}
               before trying again.
@@ -192,9 +207,12 @@ export default function LockScreen() {
         ) : errorMessage ? (
           <div
             role="alert"
-            className="flex items-start gap-2 rounded-lg bg-[#FEF2F2] border border-[#FECACA] px-3 py-2.5 text-xs text-[#B91C1C]"
+            className="flex items-start gap-2 rounded-xl bg-red-50 dark:bg-red-950/35 border border-red-200 dark:border-red-800/50 px-3.5 py-2.5 text-xs text-red-700 dark:text-red-300"
           >
-            <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
+            <AlertCircle
+              className="h-4 w-4 shrink-0 mt-0.5 text-red-600 dark:text-red-400"
+              aria-hidden="true"
+            />
             <p className="leading-relaxed">{errorMessage}</p>
           </div>
         ) : null}
@@ -202,7 +220,7 @@ export default function LockScreen() {
         <button
           type="submit"
           disabled={unlocking || isCoolingDown || signingOut}
-          className="w-full py-2.5 px-4 bg-[#18181B] hover:bg-[#27272A] text-white text-sm font-medium rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+          className="w-full py-2.5 px-4 bg-blue-700 hover:bg-blue-800 dark:bg-blue-600 dark:hover:bg-blue-500 text-white text-sm font-semibold rounded-xl shadow-sm transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-3 focus:ring-blue-600/25 dark:focus:ring-blue-500/30 flex items-center justify-center gap-2"
         >
           {isCoolingDown ? (
             <span className="tabular-nums">
@@ -219,17 +237,20 @@ export default function LockScreen() {
         </button>
       </form>
 
-      <div className="mt-6 pt-5 border-t border-[#E5E3DC]">
+      <div className="mt-6 pt-5 border-t border-slate-200 dark:border-[#2A313C]">
         <button
           type="button"
           onClick={handleSignOut}
           disabled={signingOut}
-          className="w-full py-2 px-4 bg-white hover:bg-[#FAF9F6] text-[#18181B] border border-[#D6D3CB] text-sm font-medium rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+          className="w-full py-2.5 px-4 bg-white hover:bg-slate-50 dark:bg-[#21262D] dark:hover:bg-[#2A313C] text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-[#30363D] text-sm font-medium rounded-xl transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-3 focus:ring-slate-400/20 flex items-center justify-center gap-2"
         >
-          <LogOut className="h-4 w-4 text-[#52525B]" aria-hidden="true" />
+          <LogOut
+            className="h-4 w-4 text-slate-500 dark:text-slate-400"
+            aria-hidden="true"
+          />
           <span>{signingOut ? "Signing out..." : "Sign out"}</span>
         </button>
       </div>
-    </div>
+    </section>
   );
 }

@@ -86,8 +86,8 @@ function App() {
   const renderMainContent = () => {
     if (isBootstrapping) {
       return (
-        <div className="flex-1 flex flex-col items-center justify-center gap-3 py-16 text-[#71717A] fade-in">
-          <Loader2 className="w-5 h-5 animate-spin text-[#2563EB]" />
+        <div className="flex-1 flex flex-col items-center justify-center gap-3 py-16 text-slate-500 dark:text-slate-400 fade-in">
+          <Loader2 className="w-5 h-5 animate-spin text-blue-600 dark:text-blue-400" />
           <p className="text-sm font-medium">Loading vault…</p>
         </div>
       );
@@ -95,7 +95,7 @@ function App() {
 
     if (view === "reset-password") {
       return (
-        <div className="flex-1 flex items-center justify-center px-4 py-10">
+        <div className="flex-1 flex items-center justify-center px-4 sm:px-6 py-8 sm:py-12">
           <div className="w-full max-w-md fade-in">
             <ResetPassword onDone={handleNavigateHome} />
           </div>
@@ -104,9 +104,10 @@ function App() {
     }
 
     if (!isAuthenticated) {
+      const isSplitAuth = view === "login" || view === "signup";
       return (
-        <div className="flex-1 flex items-center justify-center px-4 py-10">
-          <div className="w-full max-w-md fade-in">
+        <div className="flex-1 flex items-center justify-center px-4 sm:px-6 py-8 sm:py-12">
+          <div className={`w-full ${isSplitAuth ? "max-w-5xl" : "max-w-md"} fade-in`}>
             {view === "login" && <Login setView={setView} />}
             {view === "signup" && <Signup setView={setView} />}
             {view === "forgot-password" && <ForgotPassword setView={setView} />}
@@ -117,7 +118,7 @@ function App() {
 
     if (needsVaultSetup) {
       return (
-        <div className="flex-1 flex items-center justify-center px-4 py-10">
+        <div className="flex-1 flex items-center justify-center px-4 sm:px-6 py-8 sm:py-12">
           <div className="w-full max-w-md fade-in">
             <VaultSetup />
           </div>
@@ -127,7 +128,7 @@ function App() {
 
     if (isLocked) {
       return (
-        <div className="flex-1 flex items-center justify-center px-4 py-10">
+        <div className="flex-1 flex items-center justify-center px-4 sm:px-6 py-8 sm:py-12">
           <div className="w-full max-w-md fade-in">
             <LockScreen />
           </div>
@@ -147,7 +148,7 @@ function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F6F5F0] text-[#18181B] font-sans antialiased selection:bg-blue-600/15 selection:text-[#18181B]">
+    <div className="min-h-screen flex flex-col bg-[#EEF2F6] dark:bg-[#0E1117] text-[#0F172A] dark:text-[#F0F6FC] font-sans antialiased transition-colors duration-200 selection:bg-blue-600/20">
       <Navbar onNavigateHome={handleNavigateHome} />
       <main className="flex-1 w-full flex flex-col">{renderMainContent()}</main>
       <Footer />

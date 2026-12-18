@@ -1,10 +1,12 @@
 import { useState } from "react";
-import { Eye, EyeOff, KeyRound, Loader2, ShieldCheck } from "lucide-react";
+import { Eye, EyeOff, Loader2, ShieldCheck } from "lucide-react";
 import { GoogleLogin } from "@react-oauth/google";
 import { toast } from "react-toastify";
 import { useAuth } from "../context/AuthContext";
+import { useTheme } from "../context/ThemeContext";
 import { ApiError } from "../services/api";
 import { evaluatePasswordStrength } from "../utils/crypto";
+import AuthLayout from "./AuthLayout";
 
 const MIN_MASTER_PASSWORD_LENGTH = 12;
 
@@ -22,33 +24,34 @@ function getStrengthAppearance(score) {
   if (score <= 1) {
     return {
       activeBars: 1,
-      barColor: "bg-[#DC2626]",
-      textColor: "text-[#B91C1C]",
+      barColor: "bg-red-600 dark:bg-red-500",
+      textColor: "text-red-700 dark:text-red-400",
     };
   }
   if (score === 2) {
     return {
       activeBars: 2,
-      barColor: "bg-[#D97706]",
-      textColor: "text-[#B45309]",
+      barColor: "bg-amber-500 dark:bg-amber-400",
+      textColor: "text-amber-700 dark:text-amber-400",
     };
   }
   if (score === 3) {
     return {
       activeBars: 3,
-      barColor: "bg-[#16A34A]",
-      textColor: "text-[#15803D]",
+      barColor: "bg-emerald-600 dark:bg-emerald-500",
+      textColor: "text-emerald-700 dark:text-emerald-400",
     };
   }
   return {
     activeBars: 4,
-    barColor: "bg-[#15803D]",
-    textColor: "text-[#15803D]",
+    barColor: "bg-emerald-700 dark:bg-emerald-400",
+    textColor: "text-emerald-800 dark:text-emerald-300",
   };
 }
 
 export default function Signup({ setView }) {
   const { signupWithPassword, loginWithGoogle } = useAuth();
+  const { isDark } = useTheme();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -154,21 +157,16 @@ export default function Signup({ setView }) {
   };
 
   return (
-    <div className="fade-in w-full max-w-[440px] mx-auto bg-white border border-[#E5E3DC] rounded-xl shadow-[0_1px_2px_rgba(24,24,27,0.04)] p-6 sm:p-8">
+    <AuthLayout
+      headline="One master password. Zero server trust."
+      subheadline="Create a private vault encrypted on your device before anything reaches the cloud."
+    >
       <div className="mb-6">
-        <div className="flex items-center gap-2.5 mb-5">
-          <div className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[#18181B] text-white">
-            <KeyRound className="h-4.5 w-4.5" aria-hidden="true" />
-          </div>
-          <span className="text-base font-semibold tracking-tight text-[#18181B]">
-            VaultX
-          </span>
-        </div>
-        <h1 className="text-xl font-semibold tracking-tight text-[#18181B]">
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-[#F0F6FC]">
           Create your VaultX vault
         </h1>
-        <p className="mt-1 text-sm text-[#71717A]">
-          Protect your logins with zero-knowledge encryption.
+        <p className="mt-1.5 text-sm text-slate-500 dark:text-slate-400">
+          Protect your logins with client-side AES-256 encryption.
         </p>
       </div>
 
@@ -176,7 +174,7 @@ export default function Signup({ setView }) {
         <div className="space-y-1.5">
           <label
             htmlFor="signup-name"
-            className="block text-sm font-medium text-[#18181B]"
+            className="block text-sm font-medium text-slate-800 dark:text-slate-200"
           >
             Full name
           </label>
@@ -190,16 +188,16 @@ export default function Signup({ setView }) {
             value={name}
             onChange={(e) => setName(e.target.value)}
             disabled={isBusy}
-            className="w-full px-3.5 py-2.5 text-sm bg-[#FAF9F6] border border-[#D6D3CB] text-[#18181B] placeholder:text-[#A1A1AA] rounded-lg focus:bg-white focus:border-[#18181B] focus:ring-2 focus:ring-[#18181B]/10 focus:outline-none transition-colors disabled:opacity-60"
+            className="w-full px-3.5 py-2.5 text-sm bg-slate-50/80 dark:bg-[#0D1117] border border-slate-300 dark:border-[#30363D] text-slate-900 dark:text-[#F0F6FC] placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-xl focus:bg-white dark:focus:bg-[#0D1117] focus:border-blue-600 dark:focus:border-blue-500 focus:ring-3 focus:ring-blue-600/15 dark:focus:ring-blue-500/20 focus:outline-none transition-colors disabled:opacity-60"
           />
         </div>
 
         <div className="space-y-1.5">
           <label
             htmlFor="signup-email"
-            className="block text-sm font-medium text-[#18181B]"
+            className="block text-sm font-medium text-slate-800 dark:text-slate-200"
           >
-            Email
+            Email address
           </label>
           <input
             id="signup-email"
@@ -211,14 +209,14 @@ export default function Signup({ setView }) {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             disabled={isBusy}
-            className="w-full px-3.5 py-2.5 text-sm bg-[#FAF9F6] border border-[#D6D3CB] text-[#18181B] placeholder:text-[#A1A1AA] rounded-lg focus:bg-white focus:border-[#18181B] focus:ring-2 focus:ring-[#18181B]/10 focus:outline-none transition-colors disabled:opacity-60"
+            className="w-full px-3.5 py-2.5 text-sm bg-slate-50/80 dark:bg-[#0D1117] border border-slate-300 dark:border-[#30363D] text-slate-900 dark:text-[#F0F6FC] placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-xl focus:bg-white dark:focus:bg-[#0D1117] focus:border-blue-600 dark:focus:border-blue-500 focus:ring-3 focus:ring-blue-600/15 dark:focus:ring-blue-500/20 focus:outline-none transition-colors disabled:opacity-60"
           />
         </div>
 
         <div className="space-y-1.5">
           <label
             htmlFor="signup-password"
-            className="block text-sm font-medium text-[#18181B]"
+            className="block text-sm font-medium text-slate-800 dark:text-slate-200"
           >
             Master password
           </label>
@@ -235,7 +233,7 @@ export default function Signup({ setView }) {
               disabled={isBusy}
               aria-describedby={strength ? "signup-password-strength" : undefined}
               aria-invalid={password.length > 0 && remainingChars > 0}
-              className="w-full pl-3.5 pr-10 py-2.5 text-sm bg-[#FAF9F6] border border-[#D6D3CB] text-[#18181B] placeholder:text-[#A1A1AA] rounded-lg focus:bg-white focus:border-[#18181B] focus:ring-2 focus:ring-[#18181B]/10 focus:outline-none transition-colors disabled:opacity-60"
+              className="w-full pl-3.5 pr-10 py-2.5 text-sm bg-slate-50/80 dark:bg-[#0D1117] border border-slate-300 dark:border-[#30363D] text-slate-900 dark:text-[#F0F6FC] placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-xl focus:bg-white dark:focus:bg-[#0D1117] focus:border-blue-600 dark:focus:border-blue-500 focus:ring-3 focus:ring-blue-600/15 dark:focus:ring-blue-500/20 focus:outline-none transition-colors disabled:opacity-60"
             />
             <button
               type="button"
@@ -246,7 +244,7 @@ export default function Signup({ setView }) {
               title={
                 showPassword ? "Hide master password" : "Show master password"
               }
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-[#71717A] hover:text-[#18181B] transition-colors focus:outline-none focus:ring-2 focus:ring-[#18181B]/15"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-600/20 cursor-pointer"
             >
               {showPassword ? (
                 <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -265,21 +263,23 @@ export default function Signup({ setView }) {
                     className={`h-1.5 flex-1 rounded-full transition-colors ${
                       index < strengthAppearance.activeBars
                         ? strengthAppearance.barColor
-                        : "bg-[#E5E3DC]"
+                        : "bg-slate-200 dark:bg-[#2A313C]"
                     }`}
                   />
                 ))}
               </div>
               <div className="flex items-center justify-between text-xs">
-                <span className={`font-medium ${strengthAppearance.textColor}`}>
+                <span className={`font-semibold ${strengthAppearance.textColor}`}>
                   {strength.label}
                 </span>
-                <span className="text-[#71717A] tabular-nums">
+                <span className="text-slate-500 dark:text-slate-400 tabular-nums">
                   ~{entropyBits} bits
                 </span>
               </div>
               {strengthHint && (
-                <p className="text-xs text-[#71717A]">{strengthHint}</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  {strengthHint}
+                </p>
               )}
             </div>
           )}
@@ -288,7 +288,7 @@ export default function Signup({ setView }) {
         <div className="space-y-1.5">
           <label
             htmlFor="signup-confirm-password"
-            className="block text-sm font-medium text-[#18181B]"
+            className="block text-sm font-medium text-slate-800 dark:text-slate-200"
           >
             Confirm master password
           </label>
@@ -304,10 +304,10 @@ export default function Signup({ setView }) {
               onChange={(e) => setConfirmPassword(e.target.value)}
               disabled={isBusy}
               aria-invalid={passwordsMismatch}
-              className={`w-full pl-3.5 pr-10 py-2.5 text-sm bg-[#FAF9F6] border text-[#18181B] placeholder:text-[#A1A1AA] rounded-lg focus:bg-white focus:ring-2 focus:outline-none transition-colors disabled:opacity-60 ${
+              className={`w-full pl-3.5 pr-10 py-2.5 text-sm bg-slate-50/80 dark:bg-[#0D1117] border text-slate-900 dark:text-[#F0F6FC] placeholder:text-slate-400 dark:placeholder:text-slate-500 rounded-xl focus:bg-white dark:focus:bg-[#0D1117] focus:ring-3 focus:outline-none transition-colors disabled:opacity-60 ${
                 passwordsMismatch
-                  ? "border-[#FECACA] focus:border-[#B91C1C] focus:ring-[#B91C1C]/10"
-                  : "border-[#D6D3CB] focus:border-[#18181B] focus:ring-[#18181B]/10"
+                  ? "border-red-500 dark:border-red-500/80 focus:border-red-600 dark:focus:border-red-400 focus:ring-red-600/15 dark:focus:ring-red-500/20"
+                  : "border-slate-300 dark:border-[#30363D] focus:border-blue-600 dark:focus:border-blue-500 focus:ring-blue-600/15 dark:focus:ring-blue-500/20"
               }`}
             />
             <button
@@ -323,7 +323,7 @@ export default function Signup({ setView }) {
                   ? "Hide confirmation password"
                   : "Show confirmation password"
               }
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-[#71717A] hover:text-[#18181B] transition-colors focus:outline-none focus:ring-2 focus:ring-[#18181B]/15"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 transition-colors focus:outline-none focus:ring-2 focus:ring-blue-600/20 cursor-pointer"
             >
               {showConfirm ? (
                 <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -333,15 +333,15 @@ export default function Signup({ setView }) {
             </button>
           </div>
           {passwordsMismatch && (
-            <p role="alert" className="text-xs text-[#B91C1C]">
+            <p role="alert" className="text-xs text-red-700 dark:text-red-400">
               Passwords do not match.
             </p>
           )}
         </div>
 
-        <div className="bg-[#FAF9F6] border border-[#E5E3DC] rounded-lg p-3 text-xs text-[#52525B] flex gap-2.5 items-start">
+        <div className="bg-slate-50 dark:bg-[#0D1117]/80 border border-slate-200/90 dark:border-[#2A313C] rounded-xl p-3.5 text-xs text-slate-600 dark:text-slate-300 flex gap-2.5 items-start">
           <ShieldCheck
-            className="h-4 w-4 text-[#18181B] shrink-0 mt-0.5"
+            className="h-4 w-4 text-blue-700 dark:text-blue-400 shrink-0 mt-0.5"
             aria-hidden="true"
           />
           <p className="leading-relaxed">
@@ -353,7 +353,7 @@ export default function Signup({ setView }) {
         <button
           type="submit"
           disabled={isBusy}
-          className="w-full py-2.5 px-4 bg-[#18181B] hover:bg-[#27272A] text-white text-sm font-medium rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+          className="w-full py-2.5 px-4 bg-blue-700 hover:bg-blue-800 dark:bg-blue-600 dark:hover:bg-blue-500 text-white text-sm font-semibold rounded-xl shadow-sm transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-3 focus:ring-blue-600/25 dark:focus:ring-blue-500/30 flex items-center justify-center gap-2"
         >
           {submitting ? (
             <>
@@ -369,16 +369,19 @@ export default function Signup({ setView }) {
       {hasGoogleClient && (
         <>
           <div className="relative my-6 flex items-center">
-            <div className="flex-grow border-t border-[#E5E3DC]" />
-            <span className="mx-3 text-xs font-medium text-[#71717A]">or</span>
-            <div className="flex-grow border-t border-[#E5E3DC]" />
+            <div className="flex-grow border-t border-slate-200 dark:border-[#2A313C]" />
+            <span className="mx-3 text-xs font-medium text-slate-500 dark:text-slate-400">
+              or continue with
+            </span>
+            <div className="flex-grow border-t border-slate-200 dark:border-[#2A313C]" />
           </div>
 
           <div
             className={`flex justify-center ${isBusy ? "pointer-events-none opacity-60" : ""}`}
           >
             <GoogleLogin
-              theme="outline"
+              key={isDark ? "dark" : "light"}
+              theme={isDark ? "filled_black" : "outline"}
               shape="rectangular"
               text="continue_with"
               onSuccess={handleGoogleSuccess}
@@ -390,19 +393,19 @@ export default function Signup({ setView }) {
         </>
       )}
 
-      <div className="mt-6 pt-5 border-t border-[#E5E3DC] text-center">
-        <p className="text-sm text-[#52525B]">
+      <div className="mt-6 pt-5 border-t border-slate-200 dark:border-[#2A313C] text-center">
+        <p className="text-sm text-slate-600 dark:text-slate-400">
           Already have an account?{" "}
           <button
             type="button"
             onClick={() => setView?.("login")}
             disabled={isBusy}
-            className="font-medium text-[#2563EB] hover:text-[#1D4ED8] transition-colors disabled:opacity-50"
+            className="font-semibold text-blue-700 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300 transition-colors cursor-pointer disabled:opacity-50"
           >
             Sign in
           </button>
         </p>
       </div>
-    </div>
+    </AuthLayout>
   );
 }
