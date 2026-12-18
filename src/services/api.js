@@ -5,7 +5,11 @@
  * refresh cookies with credentials: "include", and normalizes non-JSON errors.
  */
 
-const API_BASE = (import.meta.env.VITE_API_URL || "").replace(/\/+$/, "");
+const DEFAULT_PROD_API_URL = "https://passop-8ewz.onrender.com";
+const API_BASE = (
+  import.meta.env.VITE_API_URL ||
+  (import.meta.env.PROD ? DEFAULT_PROD_API_URL : "")
+).replace(/\/+$/, "");
 
 let accessToken = null;
 let unauthorizedHandler = null;

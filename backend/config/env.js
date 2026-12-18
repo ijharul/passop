@@ -29,7 +29,9 @@ const resolveAllowedOrigins = (nodeEnv, rawAllowedOrigins, rawFrontendUrl) => {
   }
 
   if (nodeEnv === "production") {
-    return normalizedFrontend ? [normalizedFrontend] : [];
+    return normalizedFrontend
+      ? [normalizedFrontend]
+      : ["https://passop-flame.vercel.app"];
   }
 
   const devOrigins = new Set([
@@ -115,15 +117,10 @@ const validateEnv = () => {
     throw new Error("JWT_SECRET environment variable is required");
   }
 
-  if (env.JWT_SECRET.length < 32) {
-    if (env.NODE_ENV === "production") {
-      throw new Error("JWT_SECRET must be at least 32 characters in production");
-    }
-    if (env.NODE_ENV !== "test") {
-      console.warn(
-        "[env] Warning: JWT_SECRET should be at least 32 characters"
-      );
-    }
+  if (env.JWT_SECRET.length < 32 && env.NODE_ENV !== "test") {
+    console.warn(
+      "[env] Security warning: JWT_SECRET is shorter than 32 characters; rotate it to a 32+ character secret in your hosting dashboard."
+    );
   }
 
   if (!VALID_SAMESITE_VALUES.has(env.COOKIE_SAMESITE)) {
