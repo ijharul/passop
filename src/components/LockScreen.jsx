@@ -111,24 +111,24 @@ export default function LockScreen() {
   return (
     <section
       aria-labelledby="lock-screen-heading"
-      className="w-full max-w-[420px] mx-auto bg-white/95 dark:bg-[#111827]/95 backdrop-blur-sm border border-slate-200/80 dark:border-white/[0.08] rounded-3xl shadow-[0_8px_30px_rgb(15,23,42,0.06)] dark:shadow-[0_12px_36px_rgb(0,0,0,0.45)] p-7 sm:p-8 transition-colors duration-200"
+      className="w-full max-w-[420px] mx-auto bg-white dark:bg-[#211F1C] border border-[#E5DFD5] dark:border-[#33302B] rounded-2xl shadow-[0_1px_2px_rgba(28,25,23,0.04),0_8px_24px_-10px_rgba(28,25,23,0.08)] dark:shadow-[0_12px_30px_-10px_rgba(0,0,0,0.45)] p-7 sm:p-8 transition-colors duration-200"
     >
       <div className="text-center mb-7">
         <div
-          className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 mx-auto mb-4"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#FBF0EB] dark:bg-[#E06B44]/15 text-[#C9542D] dark:text-[#EB825E] mx-auto mb-4"
           aria-hidden="true"
         >
           <Lock className="h-5 w-5" />
         </div>
         <h1
           id="lock-screen-heading"
-          className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50"
+          className="text-2xl font-semibold tracking-tight text-[#1C1917] dark:text-[#F5F2EC]"
         >
           Vault locked
         </h1>
         {user?.email && (
           <p
-            className="mt-1.5 text-sm text-slate-500 dark:text-slate-400 truncate"
+            className="mt-1.5 text-sm text-[#57534E] dark:text-[#B5AFA6] truncate"
             title={user.email}
           >
             {user.email}
@@ -140,7 +140,7 @@ export default function LockScreen() {
         <div className="space-y-1.5">
           <label
             htmlFor="lock-password"
-            className="block text-[13px] font-medium text-slate-700 dark:text-slate-300"
+            className="block text-[13px] font-medium text-[#44403C] dark:text-[#E7E2DA]"
           >
             Master password
           </label>
@@ -162,7 +162,7 @@ export default function LockScreen() {
               }}
               disabled={unlocking || isCoolingDown || signingOut}
               aria-invalid={Boolean(errorMessage) || isCoolingDown}
-              className="h-11 w-full pl-3.5 pr-11 rounded-xl bg-slate-50/80 dark:bg-[#0B0F1A]/80 border border-slate-200 dark:border-white/[0.1] text-sm text-slate-900 dark:text-slate-50 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:bg-white dark:focus:bg-[#0B0F1A] focus:border-indigo-500 focus:ring-3 focus:ring-indigo-500/15 focus:outline-none transition-all disabled:opacity-60"
+              className="h-11 w-full pl-3.5 pr-11 rounded-xl bg-[#FAF8F4] dark:bg-[#171614] border border-[#DBD4C8] dark:border-[#3A3630] text-sm text-[#1C1917] dark:text-[#F5F2EC] placeholder:text-[#9A9185] dark:placeholder:text-[#787168] focus:bg-white dark:focus:bg-[#171614] focus:border-[#C9542D] dark:focus:border-[#E06B44] focus:ring-3 focus:ring-[#C9542D]/15 dark:focus:ring-[#E06B44]/20 focus:outline-none transition-all disabled:opacity-60"
             />
             <button
               type="button"
@@ -173,7 +173,7 @@ export default function LockScreen() {
               title={
                 showPassword ? "Hide master password" : "Show master password"
               }
-              className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:text-slate-500 dark:hover:text-slate-200 transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500/25 cursor-pointer"
+              className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-[#78716C] hover:text-[#1C1917] dark:text-[#857F76] dark:hover:text-[#F5F2EC] transition-colors focus:outline-none focus:ring-2 focus:ring-[#C9542D]/25 dark:focus:ring-[#E06B44]/25 cursor-pointer"
             >
               {showPassword ? (
                 <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -187,10 +187,10 @@ export default function LockScreen() {
         {isCoolingDown ? (
           <div
             role="alert"
-            className="flex items-start gap-2 rounded-xl bg-amber-50/90 dark:bg-amber-500/10 border border-amber-200/80 dark:border-amber-500/20 px-3.5 py-2.5 text-xs text-amber-800 dark:text-amber-200"
+            className="flex items-start gap-2 rounded-xl bg-[#FDF6E7] dark:bg-amber-500/10 border border-[#F0D9A8] dark:border-amber-500/20 px-3.5 py-2.5 text-xs text-[#8A5A12] dark:text-amber-200"
           >
             <AlertCircle
-              className="h-4 w-4 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400"
+              className="h-4 w-4 shrink-0 mt-0.5 text-[#B7791F] dark:text-amber-400"
               aria-hidden="true"
             />
             <p className="leading-relaxed">
@@ -204,10 +204,10 @@ export default function LockScreen() {
         ) : errorMessage ? (
           <div
             role="alert"
-            className="flex items-start gap-2 rounded-xl bg-red-50/90 dark:bg-red-500/10 border border-red-200/80 dark:border-red-500/20 px-3.5 py-2.5 text-xs text-red-600 dark:text-red-300"
+            className="flex items-start gap-2 rounded-xl bg-[#FDF2F2] dark:bg-red-500/10 border border-[#F3CBCB] dark:border-red-500/20 px-3.5 py-2.5 text-xs text-[#B42318] dark:text-red-300"
           >
             <AlertCircle
-              className="h-4 w-4 shrink-0 mt-0.5 text-red-500 dark:text-red-400"
+              className="h-4 w-4 shrink-0 mt-0.5 text-[#D92D20] dark:text-red-400"
               aria-hidden="true"
             />
             <p className="leading-relaxed">{errorMessage}</p>
@@ -217,7 +217,7 @@ export default function LockScreen() {
         <button
           type="submit"
           disabled={unlocking || isCoolingDown || signingOut}
-          className="mt-1 h-11 w-full bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-400 text-white text-sm font-semibold rounded-xl shadow-[0_1px_2px_rgba(79,70,229,0.25)] transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-3 focus:ring-indigo-500/25 inline-flex items-center justify-center gap-2"
+          className="mt-1 h-11 w-full bg-[#C9542D] hover:bg-[#B04623] dark:bg-[#E06B44] dark:hover:bg-[#EA7E59] text-white text-sm font-semibold rounded-xl shadow-xs transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-3 focus:ring-[#C9542D]/20 dark:focus:ring-[#E06B44]/25 inline-flex items-center justify-center gap-2"
         >
           {isCoolingDown ? (
             <span className="tabular-nums">
@@ -239,7 +239,7 @@ export default function LockScreen() {
           type="button"
           onClick={handleSignOut}
           disabled={signingOut}
-          className="text-xs font-medium text-slate-400 hover:text-slate-700 dark:text-slate-500 dark:hover:text-slate-200 transition-colors disabled:opacity-50 cursor-pointer"
+          className="text-xs font-medium text-[#78716C] hover:text-[#1C1917] dark:text-[#857F76] dark:hover:text-[#F5F2EC] transition-colors disabled:opacity-50 cursor-pointer"
         >
           {signingOut ? "Signing out…" : "Sign out"}
         </button>

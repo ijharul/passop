@@ -76,22 +76,22 @@ export default function Login({ setView }) {
   return (
     <section
       aria-labelledby="login-heading"
-      className="w-full max-w-[420px] mx-auto bg-white/95 dark:bg-[#111827]/95 backdrop-blur-sm border border-slate-200/80 dark:border-white/[0.08] rounded-3xl shadow-[0_8px_30px_rgb(15,23,42,0.06)] dark:shadow-[0_12px_36px_rgb(0,0,0,0.45)] p-7 sm:p-8 transition-colors duration-200"
+      className="w-full max-w-[420px] mx-auto bg-white dark:bg-[#211F1C] border border-[#E5DFD5] dark:border-[#33302B] rounded-2xl shadow-[0_1px_2px_rgba(28,25,23,0.04),0_8px_24px_-10px_rgba(28,25,23,0.08)] dark:shadow-[0_12px_30px_-10px_rgba(0,0,0,0.45)] p-7 sm:p-8 transition-colors duration-200"
     >
       <div className="text-center mb-7">
         <div
-          className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 mx-auto mb-4"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#C9542D] dark:bg-[#E06B44] text-white shadow-xs mx-auto mb-4"
           aria-hidden="true"
         >
           <ShieldCheck className="h-5 w-5" />
         </div>
         <h1
           id="login-heading"
-          className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-50"
+          className="text-2xl font-semibold tracking-tight text-[#1C1917] dark:text-[#F5F2EC]"
         >
           Welcome back
         </h1>
-        <p className="mt-1.5 text-sm text-slate-500 dark:text-slate-400">
+        <p className="mt-1.5 text-sm text-[#57534E] dark:text-[#B5AFA6]">
           Sign in to your VaultX account
         </p>
       </div>
@@ -100,7 +100,7 @@ export default function Login({ setView }) {
         <div className="space-y-1.5">
           <label
             htmlFor="login-email"
-            className="block text-[13px] font-medium text-slate-700 dark:text-slate-300"
+            className="block text-[13px] font-medium text-[#44403C] dark:text-[#E7E2DA]"
           >
             Email
           </label>
@@ -114,7 +114,7 @@ export default function Login({ setView }) {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             disabled={isBusy}
-            className="h-11 w-full px-3.5 rounded-xl bg-slate-50/80 dark:bg-[#0B0F1A]/80 border border-slate-200 dark:border-white/[0.1] text-sm text-slate-900 dark:text-slate-50 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:bg-white dark:focus:bg-[#0B0F1A] focus:border-indigo-500 focus:ring-3 focus:ring-indigo-500/15 focus:outline-none transition-all disabled:opacity-60"
+            className="h-11 w-full px-3.5 rounded-xl bg-[#FAF8F4] dark:bg-[#171614] border border-[#DBD4C8] dark:border-[#3A3630] text-sm text-[#1C1917] dark:text-[#F5F2EC] placeholder:text-[#9A9185] dark:placeholder:text-[#787168] focus:bg-white dark:focus:bg-[#171614] focus:border-[#C9542D] dark:focus:border-[#E06B44] focus:ring-3 focus:ring-[#C9542D]/15 dark:focus:ring-[#E06B44]/20 focus:outline-none transition-all disabled:opacity-60"
           />
         </div>
 
@@ -122,7 +122,7 @@ export default function Login({ setView }) {
           <div className="flex items-center justify-between gap-2">
             <label
               htmlFor="login-password"
-              className="block text-[13px] font-medium text-slate-700 dark:text-slate-300"
+              className="block text-[13px] font-medium text-[#44403C] dark:text-[#E7E2DA]"
             >
               Password
             </label>
@@ -130,7 +130,7 @@ export default function Login({ setView }) {
               type="button"
               onClick={() => setView?.("forgot-password")}
               disabled={isBusy}
-              className="text-xs text-indigo-600 hover:text-indigo-700 dark:text-indigo-400 dark:hover:text-indigo-300 font-medium transition-colors cursor-pointer disabled:opacity-50"
+              className="text-xs text-[#B84722] hover:text-[#9A3A1B] dark:text-[#EB825E] dark:hover:text-[#F39C7D] font-medium transition-colors cursor-pointer disabled:opacity-50"
             >
               Forgot?
             </button>
@@ -146,7 +146,7 @@ export default function Login({ setView }) {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               disabled={isBusy}
-              className="h-11 w-full pl-3.5 pr-11 rounded-xl bg-slate-50/80 dark:bg-[#0B0F1A]/80 border border-slate-200 dark:border-white/[0.1] text-sm text-slate-900 dark:text-slate-50 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:bg-white dark:focus:bg-[#0B0F1A] focus:border-indigo-500 focus:ring-3 focus:ring-indigo-500/15 focus:outline-none transition-all disabled:opacity-60"
+              className="h-11 w-full pl-3.5 pr-11 rounded-xl bg-[#FAF8F4] dark:bg-[#171614] border border-[#DBD4C8] dark:border-[#3A3630] text-sm text-[#1C1917] dark:text-[#F5F2EC] placeholder:text-[#9A9185] dark:placeholder:text-[#787168] focus:bg-white dark:focus:bg-[#171614] focus:border-[#C9542D] dark:focus:border-[#E06B44] focus:ring-3 focus:ring-[#C9542D]/15 dark:focus:ring-[#E06B44]/20 focus:outline-none transition-all disabled:opacity-60"
             />
             <button
               type="button"
@@ -157,7 +157,7 @@ export default function Login({ setView }) {
               title={
                 showPassword ? "Hide master password" : "Show master password"
               }
-              className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:text-slate-500 dark:hover:text-slate-200 transition-colors focus:outline-none focus:ring-2 focus:ring-indigo-500/25 cursor-pointer"
+              className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-[#78716C] hover:text-[#1C1917] dark:text-[#857F76] dark:hover:text-[#F5F2EC] transition-colors focus:outline-none focus:ring-2 focus:ring-[#C9542D]/25 dark:focus:ring-[#E06B44]/25 cursor-pointer"
             >
               {showPassword ? (
                 <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -171,7 +171,7 @@ export default function Login({ setView }) {
         <button
           type="submit"
           disabled={isBusy}
-          className="mt-1 h-11 w-full bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-400 text-white text-sm font-semibold rounded-xl shadow-[0_1px_2px_rgba(79,70,229,0.25)] transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-3 focus:ring-indigo-500/25 inline-flex items-center justify-center gap-2"
+          className="mt-1 h-11 w-full bg-[#C9542D] hover:bg-[#B04623] dark:bg-[#E06B44] dark:hover:bg-[#EA7E59] text-white text-sm font-semibold rounded-xl shadow-xs transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-3 focus:ring-[#C9542D]/20 dark:focus:ring-[#E06B44]/25 inline-flex items-center justify-center gap-2"
         >
           {submitting ? (
             <>
@@ -187,11 +187,11 @@ export default function Login({ setView }) {
       {hasGoogleClient && (
         <>
           <div className="relative my-5 flex items-center">
-            <div className="flex-grow border-t border-slate-200/80 dark:border-white/[0.08]" />
-            <span className="mx-3 text-xs text-slate-400 dark:text-slate-500">
+            <div className="flex-grow border-t border-[#E5DFD5] dark:border-[#33302B]" />
+            <span className="mx-3 text-xs text-[#78716C] dark:text-[#857F76]">
               or
             </span>
-            <div className="flex-grow border-t border-slate-200/80 dark:border-white/[0.08]" />
+            <div className="flex-grow border-t border-[#E5DFD5] dark:border-[#33302B]" />
           </div>
 
           <div
@@ -211,13 +211,13 @@ export default function Login({ setView }) {
         </>
       )}
 
-      <p className="mt-6 text-center text-sm text-slate-500 dark:text-slate-400">
+      <p className="mt-6 text-center text-sm text-[#57534E] dark:text-[#B5AFA6]">
         Don&apos;t have an account?{" "}
         <button
           type="button"
           onClick={() => setView?.("signup")}
           disabled={isBusy}
-          className="text-indigo-600 hover:text-indigo-700 dark:text-indigo-400 dark:hover:text-indigo-300 font-medium transition-colors cursor-pointer disabled:opacity-50"
+          className="text-[#B84722] hover:text-[#9A3A1B] dark:text-[#EB825E] dark:hover:text-[#F39C7D] font-medium transition-colors cursor-pointer disabled:opacity-50"
         >
           Create one
         </button>

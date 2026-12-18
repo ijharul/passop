@@ -7,20 +7,20 @@ export default function Navbar({ onNavigateHome }) {
   const { isDark, toggleTheme } = useTheme();
 
   return (
-    <header className="h-16 bg-white/80 dark:bg-[#0B0F1A]/80 backdrop-blur-md border-b border-slate-200/70 dark:border-white/[0.06] sticky top-0 z-40 transition-colors">
-      <div className="max-w-4xl mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-3">
+    <header className="h-15 bg-[#FAF8F4]/95 dark:bg-[#1D1B18]/95 backdrop-blur-md border-b border-[#E5DFD5] dark:border-[#2E2B26] sticky top-0 z-40 transition-colors">
+      <div className="max-w-6xl mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-3">
         <button
           type="button"
           onClick={() => onNavigateHome?.()}
-          className="inline-flex items-center gap-2.5 rounded-xl py-1 pr-1.5 focus:outline-none focus:ring-3 focus:ring-indigo-500/20 cursor-pointer group"
+          className="inline-flex items-center gap-2.5 rounded-xl py-1 pr-1.5 focus:outline-none focus:ring-3 focus:ring-[#C9542D]/20 dark:focus:ring-[#E06B44]/25 cursor-pointer group"
         >
           <span
-            className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-indigo-600 dark:bg-indigo-500 group-hover:bg-indigo-700 dark:group-hover:bg-indigo-400 text-white shadow-[0_1px_2px_rgba(79,70,229,0.25)] transition-colors"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#C9542D] dark:bg-[#E06B44] group-hover:bg-[#B04623] dark:group-hover:bg-[#EA7E59] text-white shadow-xs transition-colors"
             aria-hidden="true"
           >
             <ShieldCheck className="h-4.5 w-4.5" />
           </span>
-          <span className="text-[15px] font-semibold tracking-tight text-slate-900 dark:text-slate-50">
+          <span className="text-[15px] font-bold tracking-tight text-[#1C1917] dark:text-[#F5F2EC]">
             VaultX
           </span>
         </button>
@@ -31,7 +31,7 @@ export default function Navbar({ onNavigateHome }) {
             onClick={toggleTheme}
             aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
             title={isDark ? "Switch to light mode" : "Switch to dark mode"}
-            className="inline-flex items-center gap-1.5 h-8 px-3 text-xs font-medium rounded-full bg-slate-100/90 hover:bg-slate-200/80 dark:bg-white/[0.06] dark:hover:bg-white/[0.12] text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-white/[0.08] transition-all focus:outline-none focus:ring-3 focus:ring-indigo-500/20 cursor-pointer"
+            className="inline-flex items-center gap-1.5 h-8 px-3 text-xs font-medium rounded-full bg-[#FAF8F4] hover:bg-[#EFECE5] dark:bg-[#2A2723] dark:hover:bg-[#35312C] text-[#44403C] dark:text-[#E7E2DA] border border-[#E5DFD5] dark:border-[#3A3630] transition-colors focus:outline-none focus:ring-3 focus:ring-[#C9542D]/20 dark:focus:ring-[#E06B44]/25 cursor-pointer"
           >
             {isDark ? (
               <>
@@ -40,7 +40,7 @@ export default function Navbar({ onNavigateHome }) {
               </>
             ) : (
               <>
-                <Moon className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
+                <Moon className="h-3.5 w-3.5 text-[#78716C]" aria-hidden="true" />
                 <span className="hidden sm:inline">Dark</span>
               </>
             )}
@@ -49,13 +49,13 @@ export default function Navbar({ onNavigateHome }) {
           {isAuthenticated && (
             <>
               <span
-                className="hidden sm:block h-4 w-px bg-slate-200/80 dark:bg-white/[0.08]"
+                className="hidden sm:block h-4 w-px bg-[#E5DFD5] dark:bg-[#33302B]"
                 aria-hidden="true"
               />
 
               {user?.email && (
                 <span
-                  className="hidden md:inline-flex items-center h-8 px-3 rounded-full bg-slate-100/70 dark:bg-white/[0.04] border border-slate-200/70 dark:border-white/[0.07] text-xs font-medium text-slate-600 dark:text-slate-300 max-w-[200px] truncate"
+                  className="hidden md:inline-flex items-center h-8 px-3 rounded-full bg-[#F3EFE8] dark:bg-[#262320] border border-[#E5DFD5] dark:border-[#33302B] text-xs font-medium text-[#57534E] dark:text-[#B5AFA6] max-w-[210px] truncate"
                   title={user.email}
                 >
                   {user.email}
@@ -68,10 +68,10 @@ export default function Navbar({ onNavigateHome }) {
                   onClick={lockVault}
                   aria-label="Lock vault"
                   title="Lock vault"
-                  className="inline-flex items-center gap-1.5 h-8 px-3 text-xs font-medium rounded-full bg-white hover:bg-slate-50 dark:bg-white/[0.06] dark:hover:bg-white/[0.12] text-slate-700 dark:text-slate-200 border border-slate-200/90 dark:border-white/[0.09] transition-all focus:outline-none focus:ring-3 focus:ring-indigo-500/20 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 h-8 px-3 text-xs font-medium rounded-full bg-[#FAF8F4] hover:bg-[#EFECE5] dark:bg-[#2A2723] dark:hover:bg-[#35312C] text-[#44403C] dark:text-[#E7E2DA] border border-[#E5DFD5] dark:border-[#3A3630] transition-colors focus:outline-none focus:ring-3 focus:ring-[#C9542D]/20 dark:focus:ring-[#E06B44]/25 cursor-pointer"
                 >
                   <Lock
-                    className="h-3.5 w-3.5 text-slate-500 dark:text-slate-400"
+                    className="h-3.5 w-3.5 text-[#78716C] dark:text-[#B5AFA6]"
                     aria-hidden="true"
                   />
                   <span>Lock</span>
@@ -83,7 +83,7 @@ export default function Navbar({ onNavigateHome }) {
                 onClick={logout}
                 aria-label="Sign out"
                 title="Sign out"
-                className="inline-flex items-center gap-1.5 h-8 px-3 text-xs font-medium rounded-full text-slate-600 hover:text-slate-900 hover:bg-slate-100/90 dark:text-slate-400 dark:hover:text-slate-100 dark:hover:bg-white/[0.08] transition-all focus:outline-none focus:ring-3 focus:ring-indigo-500/20 cursor-pointer"
+                className="inline-flex items-center gap-1.5 h-8 px-3 text-xs font-medium rounded-full text-[#57534E] hover:text-[#1C1917] hover:bg-[#EFECE5] dark:text-[#B5AFA6] dark:hover:text-[#F5F2EC] dark:hover:bg-[#2A2723] transition-colors focus:outline-none focus:ring-3 focus:ring-[#C9542D]/20 dark:focus:ring-[#E06B44]/25 cursor-pointer"
               >
                 <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Sign out</span>

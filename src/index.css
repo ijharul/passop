@@ -9,22 +9,22 @@
 @layer base {
   html,
   body {
-    background-color: #F4F6FB;
-    color: #0F172A;
+    background-color: #F4F1EA;
+    color: #1C1917;
     font-family: var(--font-sans);
     color-scheme: light;
     scrollbar-width: thin;
-    scrollbar-color: #CBD5E1 transparent;
+    scrollbar-color: #D6CFC3 transparent;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
   html.dark,
   html.dark body {
-    background-color: #0B0F1A;
-    color: #F8FAFC;
+    background-color: #161513;
+    color: #F5F2EC;
     color-scheme: dark;
-    scrollbar-color: #334155 transparent;
+    scrollbar-color: #3A3732 transparent;
   }
 
   code,
@@ -35,28 +35,16 @@
   }
 }
 
-/* Airy ambient backdrop */
+/* Solid warm canvas backdrop */
 .app-backdrop {
-  background-color: #F4F6FB;
-  background-image: radial-gradient(
-    ellipse 80% 50% at 50% -10%,
-    rgba(79, 70, 229, 0.09),
-    transparent 70%
-  );
-  background-repeat: no-repeat;
+  background-color: #F4F1EA;
 }
 
 .dark .app-backdrop {
-  background-color: #0B0F1A;
-  background-image: radial-gradient(
-    ellipse 80% 50% at 50% -10%,
-    rgba(99, 102, 241, 0.14),
-    transparent 70%
-  );
-  background-repeat: no-repeat;
+  background-color: #161513;
 }
 
-/* Clean thin scrollbars */
+/* Clean thin warm scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -67,22 +55,22 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background-color: #CBD5E1;
+  background-color: #D6CFC3;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background-color: #94A3B8;
+  background-color: #B8AFA1;
 }
 
 .dark ::-webkit-scrollbar-thumb,
 html.dark::-webkit-scrollbar-thumb {
-  background-color: #334155;
+  background-color: #3A3732;
 }
 
 .dark ::-webkit-scrollbar-thumb:hover,
 html.dark::-webkit-scrollbar-thumb:hover {
-  background-color: #475569;
+  background-color: #524E47;
 }
 
 /* Subtle entrance transition */
@@ -98,7 +86,7 @@ html.dark::-webkit-scrollbar-thumb:hover {
 }
 
 .fade-in {
-  animation: vaultxFadeIn 180ms ease-out both;
+  animation: vaultxFadeIn 160ms ease-out both;
 }
 
 @media (prefers-reduced-motion: reduce) {
