@@ -86,8 +86,8 @@ function App() {
   const renderMainContent = () => {
     if (isBootstrapping) {
       return (
-        <div className="flex-1 flex flex-col items-center justify-center gap-3 py-16 text-stone-500 dark:text-stone-400 fade-in">
-          <Loader2 className="w-5 h-5 animate-spin text-[#C9542D] dark:text-[#E06B44]" />
+        <div className="flex-1 flex flex-col items-center justify-center gap-3 py-16 text-[#526570] dark:text-[#8FA3AE] fade-in">
+          <Loader2 className="w-5 h-5 animate-spin text-[#0E6B7B] dark:text-[#4BB6C6]" />
           <p className="text-sm font-medium">Loading vault…</p>
         </div>
       );
@@ -147,7 +147,7 @@ function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col app-backdrop text-[#1C1917] dark:text-[#F5F2EC] font-sans antialiased transition-colors duration-200 selection:bg-[#C9542D]/20 dark:selection:bg-[#E06B44]/25">
+    <div className="min-h-screen flex flex-col app-backdrop text-[#0F1C24] dark:text-[#EDF3F6] font-sans antialiased transition-colors duration-200 selection:bg-[#0E6B7B]/20 dark:selection:bg-[#2390A1]/25">
       <Navbar onNavigateHome={handleNavigateHome} />
       <main className="flex-1 w-full flex flex-col">{renderMainContent()}</main>
       <Footer />

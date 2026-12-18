@@ -1,8 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 
 const THEME_STORAGE_KEY = "vaultx-theme";
-const LIGHT_THEME_COLOR = "#F4F1EA";
-const DARK_THEME_COLOR = "#161513";
+const LIGHT_THEME_COLOR = "#ECF1F4";
+const DARK_THEME_COLOR = "#101518";
 
 function isValidTheme(value) {
   return value === "light" || value === "dark";

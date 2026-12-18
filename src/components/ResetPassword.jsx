@@ -34,8 +34,8 @@ function getStrengthMeta(password, rawStrength) {
   if (!password) {
     return {
       filledBars: 0,
-      barColor: "bg-[#EAE4DA] dark:bg-[#33302B]",
-      textColor: "text-[#78716C] dark:text-[#857F76]",
+      barColor: "bg-[#E2EBEF] dark:bg-[#2A353C]",
+      textColor: "text-[#6D808C] dark:text-[#718591]",
       label: "",
     };
   }
@@ -60,15 +60,15 @@ function getStrengthMeta(password, rawStrength) {
   if (score === 3) {
     return {
       filledBars,
-      barColor: "bg-emerald-500",
-      textColor: "text-emerald-700 dark:text-emerald-400",
+      barColor: "bg-green-600 dark:bg-green-500",
+      textColor: "text-green-700 dark:text-green-400",
       label,
     };
   }
   return {
     filledBars,
-    barColor: "bg-emerald-600 dark:bg-emerald-400",
-    textColor: "text-emerald-700 dark:text-emerald-300",
+    barColor: "bg-green-700 dark:bg-green-400",
+    textColor: "text-green-800 dark:text-green-300",
     label,
   };
 }
@@ -109,10 +109,10 @@ export default function ResetPassword({ onDone }) {
     return (
       <section
         aria-labelledby="reset-invalid-heading"
-        className="w-full max-w-[420px] mx-auto bg-white dark:bg-[#211F1C] border border-[#E5DFD5] dark:border-[#33302B] rounded-2xl shadow-[0_1px_2px_rgba(28,25,23,0.04),0_8px_24px_-10px_rgba(28,25,23,0.08)] dark:shadow-[0_12px_30px_-10px_rgba(0,0,0,0.45)] p-7 sm:p-8 text-center transition-colors duration-200"
+        className="w-full max-w-[420px] mx-auto bg-white dark:bg-[#1A2227] border border-[#D9E2E8] dark:border-[#2A353C] rounded-2xl shadow-[0_1px_2px_rgba(15,28,36,0.04),0_8px_24px_-10px_rgba(15,28,36,0.08)] dark:shadow-[0_12px_30px_-10px_rgba(0,0,0,0.48)] p-7 sm:p-8 text-center transition-colors duration-200"
       >
         <div
-          className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#FDF2F2] dark:bg-red-500/15 text-[#D92D20] dark:text-red-400 mx-auto mb-4"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-red-50 dark:bg-red-500/15 text-red-600 dark:text-red-400 mx-auto mb-4"
           aria-hidden="true"
         >
           <AlertCircle className="h-5 w-5" />
@@ -120,11 +120,11 @@ export default function ResetPassword({ onDone }) {
 
         <h1
           id="reset-invalid-heading"
-          className="text-2xl font-semibold tracking-tight text-[#1C1917] dark:text-[#F5F2EC]"
+          className="text-2xl font-semibold tracking-tight text-[#0F1C24] dark:text-[#EDF3F6]"
         >
           Invalid reset link
         </h1>
-        <p className="mt-2 text-sm text-[#57534E] dark:text-[#B5AFA6] leading-relaxed">
+        <p className="mt-2 text-sm text-[#475A66] dark:text-[#9EB0BA] leading-relaxed">
           This link is missing required details or has expired. Request a new
           reset link to continue.
         </p>
@@ -132,7 +132,7 @@ export default function ResetPassword({ onDone }) {
         <button
           type="button"
           onClick={() => onDone?.()}
-          className="mt-6 h-11 w-full bg-[#C9542D] hover:bg-[#B04623] dark:bg-[#E06B44] dark:hover:bg-[#EA7E59] text-white text-sm font-semibold rounded-xl shadow-xs transition-colors cursor-pointer focus:outline-none focus:ring-3 focus:ring-[#C9542D]/20 dark:focus:ring-[#E06B44]/25 inline-flex items-center justify-center"
+          className="mt-6 h-11 w-full bg-[#0E6B7B] hover:bg-[#0A5663] dark:bg-[#2390A1] dark:hover:bg-[#2BA2B5] text-white text-sm font-semibold rounded-xl shadow-xs transition-colors cursor-pointer focus:outline-none focus:ring-3 focus:ring-[#0E6B7B]/20 dark:focus:ring-[#2390A1]/25 inline-flex items-center justify-center"
         >
           Back to sign in
         </button>
@@ -204,23 +204,23 @@ export default function ResetPassword({ onDone }) {
   return (
     <section
       aria-labelledby="reset-password-heading"
-      className="w-full max-w-[420px] mx-auto bg-white dark:bg-[#211F1C] border border-[#E5DFD5] dark:border-[#33302B] rounded-2xl shadow-[0_1px_2px_rgba(28,25,23,0.04),0_8px_24px_-10px_rgba(28,25,23,0.08)] dark:shadow-[0_12px_30px_-10px_rgba(0,0,0,0.45)] p-7 sm:p-8 transition-colors duration-200"
+      className="w-full max-w-[420px] mx-auto bg-white dark:bg-[#1A2227] border border-[#D9E2E8] dark:border-[#2A353C] rounded-2xl shadow-[0_1px_2px_rgba(15,28,36,0.04),0_8px_24px_-10px_rgba(15,28,36,0.08)] dark:shadow-[0_12px_30px_-10px_rgba(0,0,0,0.48)] p-7 sm:p-8 transition-colors duration-200"
     >
       <div className="text-center mb-5">
         <div
-          className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#FBF0EB] dark:bg-[#E06B44]/15 text-[#C9542D] dark:text-[#EB825E] mx-auto mb-4"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#E6F3F5] dark:bg-[#132B31] text-[#0E6B7B] dark:text-[#4BB6C6] mx-auto mb-4"
           aria-hidden="true"
         >
           <KeyRound className="h-5 w-5" />
         </div>
         <h1
           id="reset-password-heading"
-          className="text-2xl font-semibold tracking-tight text-[#1C1917] dark:text-[#F5F2EC]"
+          className="text-2xl font-semibold tracking-tight text-[#0F1C24] dark:text-[#EDF3F6]"
         >
           Set new password
         </h1>
         <p
-          className="mt-1.5 text-sm text-[#57534E] dark:text-[#B5AFA6] truncate"
+          className="mt-1.5 text-sm text-[#475A66] dark:text-[#9EB0BA] truncate"
           title={email}
         >
           {email}
@@ -229,10 +229,10 @@ export default function ResetPassword({ onDone }) {
 
       <div
         role="note"
-        className="mb-5 rounded-xl bg-[#FDF6E7] dark:bg-amber-500/10 border border-[#F0D9A8] dark:border-amber-500/20 px-3.5 py-3 text-xs text-[#8A5A12] dark:text-amber-200/90 leading-relaxed flex items-start gap-2.5"
+        className="mb-5 rounded-xl bg-amber-50/90 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/25 px-3.5 py-3 text-xs text-amber-900 dark:text-amber-200 leading-relaxed flex items-start gap-2.5"
       >
         <AlertTriangle
-          className="h-4 w-4 shrink-0 mt-0.5 text-[#B7791F] dark:text-amber-400"
+          className="h-4 w-4 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400"
           aria-hidden="true"
         />
         <p>
@@ -248,7 +248,7 @@ export default function ResetPassword({ onDone }) {
         <div className="space-y-1.5">
           <label
             htmlFor="reset-new-password"
-            className="block text-[13px] font-medium text-[#44403C] dark:text-[#E7E2DA]"
+            className="block text-[13px] font-medium text-[#354853] dark:text-[#DCE6EB]"
           >
             New master password
           </label>
@@ -267,7 +267,7 @@ export default function ResetPassword({ onDone }) {
               }}
               placeholder="At least 12 characters"
               disabled={isSubmitting}
-              className="h-11 w-full pl-3.5 pr-11 rounded-xl bg-[#FAF8F4] dark:bg-[#171614] border border-[#DBD4C8] dark:border-[#3A3630] text-sm text-[#1C1917] dark:text-[#F5F2EC] placeholder:text-[#9A9185] dark:placeholder:text-[#787168] focus:bg-white dark:focus:bg-[#171614] focus:border-[#C9542D] dark:focus:border-[#E06B44] focus:ring-3 focus:ring-[#C9542D]/15 dark:focus:ring-[#E06B44]/20 focus:outline-none transition-all disabled:opacity-60"
+              className="h-11 w-full pl-3.5 pr-11 rounded-xl bg-[#F3F7F9] dark:bg-[#12181C] border border-[#C8D6DF] dark:border-[#313F48] text-sm text-[#0F1C24] dark:text-[#EDF3F6] placeholder:text-[#7F939F] dark:placeholder:text-[#657985] focus:bg-white dark:focus:bg-[#12181C] focus:border-[#0E6B7B] dark:focus:border-[#2390A1] focus:ring-3 focus:ring-[#0E6B7B]/15 dark:focus:ring-[#2390A1]/20 focus:outline-none transition-all disabled:opacity-60"
             />
             <button
               type="button"
@@ -279,7 +279,7 @@ export default function ResetPassword({ onDone }) {
               }
               title={showPassword ? "Hide password" : "Show password"}
               disabled={isSubmitting}
-              className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-[#78716C] hover:text-[#1C1917] dark:text-[#857F76] dark:hover:text-[#F5F2EC] transition-colors focus:outline-none focus:ring-2 focus:ring-[#C9542D]/25 dark:focus:ring-[#E06B44]/25 cursor-pointer"
+              className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-[#6D808C] hover:text-[#0F1C24] dark:text-[#718591] dark:hover:text-[#EDF3F6] transition-colors focus:outline-none focus:ring-2 focus:ring-[#0E6B7B]/25 dark:focus:ring-[#2390A1]/25 cursor-pointer"
             >
               {showPassword ? (
                 <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -298,7 +298,7 @@ export default function ResetPassword({ onDone }) {
                     className={`h-1 flex-1 rounded-full transition-colors ${
                       segment < strength.filledBars
                         ? strength.barColor
-                        : "bg-[#EAE4DA] dark:bg-[#33302B]"
+                        : "bg-[#E2EBEF] dark:bg-[#2A353C]"
                     }`}
                   />
                 ))}
@@ -307,7 +307,7 @@ export default function ResetPassword({ onDone }) {
                 <span className={`font-medium ${strength.textColor}`}>
                   {strength.label}
                 </span>
-                <span className="text-[#78716C] dark:text-[#857F76] tabular-nums">
+                <span className="text-[#6D808C] dark:text-[#718591] tabular-nums">
                   {remainingChars > 0
                     ? `${remainingChars} more needed`
                     : `${password.length} characters`}
@@ -315,7 +315,7 @@ export default function ResetPassword({ onDone }) {
               </div>
             </div>
           ) : (
-            <p className="text-xs text-[#78716C] dark:text-[#857F76]">
+            <p className="text-xs text-[#6D808C] dark:text-[#718591]">
               At least 12 characters
             </p>
           )}
@@ -324,7 +324,7 @@ export default function ResetPassword({ onDone }) {
         <div className="space-y-1.5">
           <label
             htmlFor="reset-confirm-password"
-            className="block text-[13px] font-medium text-[#44403C] dark:text-[#E7E2DA]"
+            className="block text-[13px] font-medium text-[#354853] dark:text-[#DCE6EB]"
           >
             Confirm password
           </label>
@@ -343,10 +343,10 @@ export default function ResetPassword({ onDone }) {
               placeholder="Re-enter your new password"
               disabled={isSubmitting}
               aria-invalid={passwordsMismatch}
-              className={`h-11 w-full pl-3.5 pr-11 rounded-xl bg-[#FAF8F4] dark:bg-[#171614] border text-sm text-[#1C1917] dark:text-[#F5F2EC] placeholder:text-[#9A9185] dark:placeholder:text-[#787168] focus:bg-white dark:focus:bg-[#171614] focus:ring-3 focus:outline-none transition-all disabled:opacity-60 ${
+              className={`h-11 w-full pl-3.5 pr-11 rounded-xl bg-[#F3F7F9] dark:bg-[#12181C] border text-sm text-[#0F1C24] dark:text-[#EDF3F6] placeholder:text-[#7F939F] dark:placeholder:text-[#657985] focus:bg-white dark:focus:bg-[#12181C] focus:ring-3 focus:outline-none transition-all disabled:opacity-60 ${
                 passwordsMismatch
                   ? "border-red-400 dark:border-red-500/70 focus:border-red-500 focus:ring-red-500/15"
-                  : "border-[#DBD4C8] dark:border-[#3A3630] focus:border-[#C9542D] dark:focus:border-[#E06B44] focus:ring-[#C9542D]/15 dark:focus:ring-[#E06B44]/20"
+                  : "border-[#C8D6DF] dark:border-[#313F48] focus:border-[#0E6B7B] dark:focus:border-[#2390A1] focus:ring-[#0E6B7B]/15 dark:focus:ring-[#2390A1]/20"
               }`}
             />
             <button
@@ -357,7 +357,7 @@ export default function ResetPassword({ onDone }) {
               }
               title={showConfirm ? "Hide password" : "Show password"}
               disabled={isSubmitting}
-              className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-[#78716C] hover:text-[#1C1917] dark:text-[#857F76] dark:hover:text-[#F5F2EC] transition-colors focus:outline-none focus:ring-2 focus:ring-[#C9542D]/25 dark:focus:ring-[#E06B44]/25 cursor-pointer"
+              className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-[#6D808C] hover:text-[#0F1C24] dark:text-[#718591] dark:hover:text-[#EDF3F6] transition-colors focus:outline-none focus:ring-2 focus:ring-[#0E6B7B]/25 dark:focus:ring-[#2390A1]/25 cursor-pointer"
             >
               {showConfirm ? (
                 <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -387,9 +387,9 @@ export default function ResetPassword({ onDone }) {
               if (formError) setFormError("");
             }}
             disabled={isSubmitting}
-            className="mt-0.5 h-4 w-4 shrink-0 rounded border-[#DBD4C8] dark:border-[#3A3630] accent-[#C9542D] dark:accent-[#E06B44] focus:ring-2 focus:ring-[#C9542D]/25 dark:focus:ring-[#E06B44]/25 cursor-pointer"
+            className="mt-0.5 h-4 w-4 shrink-0 rounded border-[#C8D6DF] dark:border-[#313F48] accent-[#0E6B7B] dark:accent-[#2390A1] focus:ring-2 focus:ring-[#0E6B7B]/25 dark:focus:ring-[#2390A1]/25 cursor-pointer"
           />
-          <span className="text-xs text-[#57534E] dark:text-[#B5AFA6] leading-relaxed">
+          <span className="text-xs text-[#475A66] dark:text-[#9EB0BA] leading-relaxed">
             I understand this resets my vault and clears existing encrypted
             entries.
           </span>
@@ -398,7 +398,7 @@ export default function ResetPassword({ onDone }) {
         {formError && (
           <p
             role="alert"
-            className="text-xs text-[#B42318] dark:text-red-300 bg-[#FDF2F2] dark:bg-red-500/10 border border-[#F3CBCB] dark:border-red-500/20 rounded-xl px-3.5 py-2.5"
+            className="text-xs text-red-700 dark:text-red-300 bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/25 rounded-xl px-3.5 py-2.5"
           >
             {formError}
           </p>
@@ -407,7 +407,7 @@ export default function ResetPassword({ onDone }) {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="h-11 w-full bg-[#C9542D] hover:bg-[#B04623] dark:bg-[#E06B44] dark:hover:bg-[#EA7E59] text-white text-sm font-semibold rounded-xl shadow-xs transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-3 focus:ring-[#C9542D]/20 dark:focus:ring-[#E06B44]/25 inline-flex items-center justify-center gap-2"
+          className="h-11 w-full bg-[#0E6B7B] hover:bg-[#0A5663] dark:bg-[#2390A1] dark:hover:bg-[#2BA2B5] text-white text-sm font-semibold rounded-xl shadow-xs transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-3 focus:ring-[#0E6B7B]/20 dark:focus:ring-[#2390A1]/25 inline-flex items-center justify-center gap-2"
         >
           {isSubmitting ? (
             <>
@@ -425,7 +425,7 @@ export default function ResetPassword({ onDone }) {
           type="button"
           onClick={() => onDone?.()}
           disabled={isSubmitting}
-          className="text-xs font-medium text-[#78716C] hover:text-[#1C1917] dark:text-[#857F76] dark:hover:text-[#F5F2EC] transition-colors disabled:opacity-50 cursor-pointer"
+          className="text-xs font-medium text-[#6D808C] hover:text-[#0F1C24] dark:text-[#718591] dark:hover:text-[#EDF3F6] transition-colors disabled:opacity-50 cursor-pointer"
         >
           Back to sign in
         </button>

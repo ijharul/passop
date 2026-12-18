@@ -74,15 +74,15 @@ const CLIPBOARD_CLEAR_MS = 30000;
 const COPIED_BADGE_MS = 2000;
 
 const INPUT_CLASS =
-  "w-full px-3.5 py-2.5 text-sm bg-white dark:bg-[#25231F] border border-[#E5DFD5] dark:border-[#34312C] text-[#1C1917] dark:text-[#F5F2EC] placeholder:text-[#9A9287] dark:placeholder:text-[#6E6860] rounded-xl focus:border-[#C9542D] dark:focus:border-[#E06B44] focus:ring-3 focus:ring-[#C9542D]/15 dark:focus:ring-[#E06B44]/20 focus:outline-none transition-all";
+  "w-full px-3.5 py-2.5 text-sm bg-white dark:bg-[#12181C] border border-[#C8D6DF] dark:border-[#313F48] text-[#0F1C24] dark:text-[#EDF3F6] placeholder:text-[#7C8F9B] dark:placeholder:text-[#5F7380] rounded-xl focus:border-[#0E6B7B] dark:focus:border-[#2390A1] focus:ring-3 focus:ring-[#0E6B7B]/15 dark:focus:ring-[#2390A1]/20 focus:outline-none transition-all";
 
 const AVATAR_PALETTES = [
-  "bg-[#FBF0EB] dark:bg-[#34231C] text-[#B84724] dark:text-[#EA8765] border-[#F0D5C8] dark:border-[#4F3328]",
-  "bg-[#FBF4E4] dark:bg-[#332A19] text-[#A16207] dark:text-[#EAB34F] border-[#EFE0BC] dark:border-[#4A3D22]",
-  "bg-[#EDF5EE] dark:bg-[#1E2E22] text-[#2F6E44] dark:text-[#76C28E] border-[#D0E5D4] dark:border-[#2C4532]",
-  "bg-[#EBF4F3] dark:bg-[#1B2D2C] text-[#1F6B66] dark:text-[#66BCB6] border-[#CBE2E0] dark:border-[#284543]",
-  "bg-[#EEF3F7] dark:bg-[#1F2933] text-[#2E5B7F] dark:text-[#7CB0D8] border-[#D3E0EA] dark:border-[#2E3F4F]",
-  "bg-[#FAF0F0] dark:bg-[#332122] text-[#A83A41] dark:text-[#E5848A] border-[#EDD3D4] dark:border-[#4D3032]",
+  "bg-[#E6F3F5] dark:bg-[#162C32] text-[#0E6B7B] dark:text-[#5DC2D1] border-[#C2E0E5] dark:border-[#234852]",
+  "bg-[#EBF2F8] dark:bg-[#1A2835] text-[#2B5C84] dark:text-[#78B2DF] border-[#CCE0EE] dark:border-[#2A4054]",
+  "bg-[#EAF4EE] dark:bg-[#192C23] text-[#266B48] dark:text-[#6EC394] border-[#C9E4D4] dark:border-[#274637]",
+  "bg-[#F7F1E3] dark:bg-[#2E271A] text-[#9A6114] dark:text-[#E2B15B] border-[#E7D8B7] dark:border-[#493D26]",
+  "bg-[#F6ECEE] dark:bg-[#2E2024] text-[#9B3F4F] dark:text-[#DF8998] border-[#E6CDD2] dark:border-[#4A3038]",
+  "bg-[#E5F4F6] dark:bg-[#142B30] text-[#146C7E] dark:text-[#5CC6DA] border-[#BEE2E8] dark:border-[#21464E]",
 ];
 
 function getErrorMessage(err, fallback) {
@@ -150,11 +150,11 @@ function getStrengthMeterStyle(score, hasPassword) {
   if (!hasPassword) {
     return {
       filledBars: 0,
-      barClass: "bg-[#E7E2D9] dark:bg-[#33302B]",
-      textClass: "text-[#78716C] dark:text-[#8F877D]",
+      barClass: "bg-[#DCE6EC] dark:bg-[#2B373F]",
+      textClass: "text-[#5F7380] dark:text-[#8CA0AC]",
       badgeClass:
-        "bg-[#F3EFE8] dark:bg-[#2C2925] text-[#78716C] dark:text-[#A39B90]",
-      dotClass: "bg-[#A8A095]",
+        "bg-[#EDF3F6] dark:bg-[#222D34] text-[#475A66] dark:text-[#9EB0BA]",
+      dotClass: "bg-[#8FA3B0]",
     };
   }
   if (score <= 1) {
@@ -1099,19 +1099,19 @@ export default function Manager() {
       />
 
       {/* Unified 3-Pane Application Workspace Frame */}
-      <div className="bg-white dark:bg-[#211F1C] border border-[#E5DFD5] dark:border-[#33302B] rounded-2xl shadow-[0_2px_12px_rgba(28,25,23,0.06)] dark:shadow-[0_12px_32px_rgba(0,0,0,0.45)] overflow-hidden grid grid-cols-1 lg:grid-cols-12 min-h-[580px] lg:max-h-[max(580px,calc(100vh-10rem))] flex-1">
+      <div className="bg-white dark:bg-[#1A2227] border border-[#D9E2E8] dark:border-[#2A353C] rounded-2xl shadow-[0_2px_12px_rgba(15,28,36,0.06)] dark:shadow-[0_12px_32px_rgba(0,0,0,0.48)] overflow-hidden grid grid-cols-1 lg:grid-cols-12 min-h-[580px] lg:max-h-[max(580px,calc(100vh-10rem))] flex-1">
         {/* PANE 1 — Slim Left Sidebar */}
         <aside
           aria-label="Vault categories and backup tools"
           className={`${
             mobileDetailOpen ? "hidden lg:flex" : "flex"
-          } lg:col-span-3 bg-[#FAF8F4] dark:bg-[#1B1917] border-b lg:border-b-0 lg:border-r border-[#E5DFD5] dark:border-[#2F2C27] p-4 flex-col justify-between gap-4 min-h-0`}
+          } lg:col-span-3 bg-[#F5F8FA] dark:bg-[#151B1F] border-b lg:border-b-0 lg:border-r border-[#D9E2E8] dark:border-[#263138] p-4 flex-col justify-between gap-4 min-h-0`}
         >
           <div className="flex flex-col min-h-0">
             <button
               type="button"
               onClick={handleOpenAdd}
-              className="w-full bg-[#C9542D] hover:bg-[#B04623] dark:bg-[#E06B44] dark:hover:bg-[#EA7E59] text-white text-sm font-semibold rounded-xl py-2.5 px-4 flex items-center justify-center gap-2 shadow-xs transition-colors cursor-pointer"
+              className="w-full bg-[#0E6B7B] hover:bg-[#0A5663] dark:bg-[#2390A1] dark:hover:bg-[#2BA2B5] text-white text-sm font-semibold rounded-xl py-2.5 px-4 flex items-center justify-center gap-2 shadow-xs transition-colors cursor-pointer"
             >
               <Plus className="w-4 h-4 stroke-[2.25]" />
               <span>Add Password</span>
@@ -1135,20 +1135,20 @@ export default function Manager() {
                     onClick={() => handleSelectCategory(cat.id)}
                     className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
                       isActive
-                        ? "bg-[#EFECE5] dark:bg-[#2C2925] text-[#1C1917] dark:text-[#F5F2EC] font-semibold"
-                        : "text-[#6B645C] dark:text-[#A39B90] hover:bg-[#F2EEE7] dark:hover:bg-[#24211E] hover:text-[#1C1917] dark:hover:text-[#F5F2EC] font-medium"
+                        ? "bg-[#E5EFF3] dark:bg-[#222D34] text-[#0F1C24] dark:text-[#EDF3F6] font-semibold"
+                        : "text-[#475A66] dark:text-[#9EB0BA] hover:bg-[#EAF1F5] dark:hover:bg-[#1D262C] hover:text-[#0F1C24] dark:hover:text-[#EDF3F6] font-medium"
                     }`}
                   >
                     <Icon
                       className={`w-3.5 h-3.5 shrink-0 ${
                         isActive
-                          ? "text-[#C9542D] dark:text-[#E06B44]"
-                          : "text-[#8C8479] dark:text-[#7E776E]"
+                          ? "text-[#0E6B7B] dark:text-[#4BB6C6]"
+                          : "text-[#6B7F8C] dark:text-[#7D919D]"
                       }`}
                     />
                     <span>{cat.shortLabel}</span>
                     {!loading && (
-                      <span className="text-[11px] tabular-nums text-[#8C8479] dark:text-[#7E776E]">
+                      <span className="text-[11px] tabular-nums text-[#6B7F8C] dark:text-[#7D919D]">
                         {count}
                       </span>
                     )}
@@ -1175,16 +1175,16 @@ export default function Manager() {
                     onClick={() => handleSelectCategory(cat.id)}
                     className={`w-full flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl text-sm transition-colors cursor-pointer ${
                       isActive
-                        ? "bg-[#EFECE5] dark:bg-[#2C2925] text-[#1C1917] dark:text-[#F5F2EC] font-semibold"
-                        : "text-[#57534E] dark:text-[#A39B90] hover:bg-[#F3EFE8] dark:hover:bg-[#24211E] hover:text-[#1C1917] dark:hover:text-[#F5F2EC] font-medium"
+                        ? "bg-[#E5EFF3] dark:bg-[#222D34] text-[#0F1C24] dark:text-[#EDF3F6] font-semibold"
+                        : "text-[#475A66] dark:text-[#9EB0BA] hover:bg-[#EAF1F5] dark:hover:bg-[#1D262C] hover:text-[#0F1C24] dark:hover:text-[#EDF3F6] font-medium"
                     }`}
                   >
                     <span className="flex items-center gap-2.5 min-w-0">
                       <Icon
                         className={`w-4 h-4 shrink-0 ${
                           isActive
-                            ? "text-[#C9542D] dark:text-[#E06B44]"
-                            : "text-[#8C8479] dark:text-[#7E776E]"
+                            ? "text-[#0E6B7B] dark:text-[#4BB6C6]"
+                            : "text-[#6B7F8C] dark:text-[#7D919D]"
                         }`}
                       />
                       <span className="truncate">{cat.label}</span>
@@ -1193,8 +1193,8 @@ export default function Manager() {
                       <span
                         className={`text-xs tabular-nums shrink-0 ${
                           isActive
-                            ? "text-[#57534E] dark:text-[#C5BEB4] font-semibold"
-                            : "text-[#9A9287] dark:text-[#736D65]"
+                            ? "text-[#354853] dark:text-[#C5D3DB] font-semibold"
+                            : "text-[#6B7F8C] dark:text-[#728693]"
                         }`}
                       >
                         {count}
@@ -1207,15 +1207,15 @@ export default function Manager() {
           </div>
 
           {/* Bottom Quiet Utility Section */}
-          <div className="border-t border-[#E5DFD5] dark:border-[#2F2C27] pt-3 space-y-1 shrink-0">
+          <div className="border-t border-[#D9E2E8] dark:border-[#263138] pt-3 space-y-1 shrink-0">
             <div className="grid grid-cols-2 gap-1.5 lg:grid-cols-1 lg:gap-1">
               <button
                 type="button"
                 onClick={handleExportBackup}
                 disabled={rawItems.length === 0}
-                className="w-full flex items-center justify-center lg:justify-start gap-2 px-2.5 py-2 rounded-xl text-xs font-medium text-[#57534E] dark:text-[#A39B90] hover:bg-[#EFECE5] dark:hover:bg-[#282521] hover:text-[#1C1917] dark:hover:text-[#F5F2EC] transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+                className="w-full flex items-center justify-center lg:justify-start gap-2 px-2.5 py-2 rounded-xl text-xs font-medium text-[#475A66] dark:text-[#9EB0BA] hover:bg-[#EAF1F5] dark:hover:bg-[#1D262C] hover:text-[#0F1C24] dark:hover:text-[#EDF3F6] transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
               >
-                <Download className="w-3.5 h-3.5 text-[#8C8479] dark:text-[#7E776E] shrink-0" />
+                <Download className="w-3.5 h-3.5 text-[#6B7F8C] dark:text-[#7D919D] shrink-0" />
                 <span className="truncate">Export Backup</span>
               </button>
 
@@ -1223,12 +1223,12 @@ export default function Manager() {
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
                 disabled={importing}
-                className="w-full flex items-center justify-center lg:justify-start gap-2 px-2.5 py-2 rounded-xl text-xs font-medium text-[#57534E] dark:text-[#A39B90] hover:bg-[#EFECE5] dark:hover:bg-[#282521] hover:text-[#1C1917] dark:hover:text-[#F5F2EC] transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
+                className="w-full flex items-center justify-center lg:justify-start gap-2 px-2.5 py-2 rounded-xl text-xs font-medium text-[#475A66] dark:text-[#9EB0BA] hover:bg-[#EAF1F5] dark:hover:bg-[#1D262C] hover:text-[#0F1C24] dark:hover:text-[#EDF3F6] transition-colors cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
               >
                 {importing ? (
-                  <Loader2 className="w-3.5 h-3.5 animate-spin text-[#C9542D] dark:text-[#E06B44] shrink-0" />
+                  <Loader2 className="w-3.5 h-3.5 animate-spin text-[#0E6B7B] dark:text-[#4BB6C6] shrink-0" />
                 ) : (
-                  <Upload className="w-3.5 h-3.5 text-[#8C8479] dark:text-[#7E776E] shrink-0" />
+                  <Upload className="w-3.5 h-3.5 text-[#6B7F8C] dark:text-[#7D919D] shrink-0" />
                 )}
                 <span className="truncate">
                   {importing ? "Importing..." : "Import Backup"}
@@ -1236,7 +1236,7 @@ export default function Manager() {
               </button>
             </div>
 
-            <div className="hidden lg:flex items-center gap-1.5 px-2.5 pt-2 text-[11px] text-[#8C8479] dark:text-[#736D65]">
+            <div className="hidden lg:flex items-center gap-1.5 px-2.5 pt-2 text-[11px] text-[#6B7F8C] dark:text-[#728693]">
               <Lock className="w-3 h-3 shrink-0" />
               <span>AES-256-GCM · Local Vault</span>
             </div>
@@ -1248,22 +1248,22 @@ export default function Manager() {
           aria-label="Saved passwords list"
           className={`${
             mobileDetailOpen ? "hidden lg:flex" : "flex"
-          } lg:col-span-4 border-b lg:border-b-0 lg:border-r border-[#E5DFD5] dark:border-[#2F2C27] flex-col bg-white dark:bg-[#211F1C] min-h-0`}
+          } lg:col-span-4 border-b lg:border-b-0 lg:border-r border-[#D9E2E8] dark:border-[#263138] flex-col bg-white dark:bg-[#1A2227] min-h-0`}
         >
           {/* Pinned Top Search Bar */}
-          <div className="p-3.5 border-b border-[#EFEBE3] dark:border-[#2E2B26] shrink-0">
+          <div className="p-3.5 border-b border-[#E6EDF1] dark:border-[#242E35] shrink-0">
             <div className="relative">
               <label htmlFor="vault-search" className="sr-only">
                 Search passwords
               </label>
-              <Search className="w-4 h-4 text-[#8C8479] dark:text-[#7E776E] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="w-4 h-4 text-[#6B7F8C] dark:text-[#7D919D] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 id="vault-search"
                 type="text"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder="Search passwords..."
-                className="w-full pl-9 pr-8 py-2 text-sm bg-[#F7F4EE] dark:bg-[#191715] border border-[#E7E1D7] dark:border-[#312E29] text-[#1C1917] dark:text-[#F5F2EC] placeholder:text-[#9A9287] dark:placeholder:text-[#6E6860] rounded-xl focus:bg-white dark:focus:bg-[#211F1C] focus:border-[#C9542D] dark:focus:border-[#E06B44] focus:ring-3 focus:ring-[#C9542D]/15 dark:focus:ring-[#E06B44]/20 focus:outline-none transition-all"
+                className="w-full pl-9 pr-8 py-2 text-sm bg-[#F3F7F9] dark:bg-[#12181C] border border-[#C8D6DF] dark:border-[#313F48] text-[#0F1C24] dark:text-[#EDF3F6] placeholder:text-[#7C8F9B] dark:placeholder:text-[#5F7380] rounded-xl focus:bg-white dark:focus:bg-[#1A2227] focus:border-[#0E6B7B] dark:focus:border-[#2390A1] focus:ring-3 focus:ring-[#0E6B7B]/15 dark:focus:ring-[#2390A1]/20 focus:outline-none transition-all"
               />
               {searchTerm.length > 0 && (
                 <button
@@ -1271,7 +1271,7 @@ export default function Manager() {
                   onClick={() => setSearchTerm("")}
                   aria-label="Clear search"
                   title="Clear search"
-                  className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-lg text-[#8C8479] dark:text-[#7E776E] hover:text-[#1C1917] dark:hover:text-[#F5F2EC] hover:bg-[#EAE5DC] dark:hover:bg-[#2C2925] transition-colors cursor-pointer"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-lg text-[#6B7F8C] dark:text-[#7D919D] hover:text-[#0F1C24] dark:hover:text-[#EDF3F6] hover:bg-[#E5EFF3] dark:hover:bg-[#222D34] transition-colors cursor-pointer"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -1280,11 +1280,11 @@ export default function Manager() {
           </div>
 
           {/* Scrollable List Content */}
-          <div className="divide-y divide-[#F2EFE8] dark:divide-[#2A2723] overflow-y-auto flex-1">
+          <div className="divide-y divide-[#ECF2F5] dark:divide-[#232D34] overflow-y-auto flex-1">
             {/* Loading Skeleton Rows */}
             {loading && (
               <div
-                className="divide-y divide-[#F2EFE8] dark:divide-[#2A2723]"
+                className="divide-y divide-[#ECF2F5] dark:divide-[#232D34]"
                 aria-busy="true"
                 aria-label="Loading vault passwords"
               >
@@ -1293,10 +1293,10 @@ export default function Manager() {
                     key={idx}
                     className="px-4 py-3.5 flex items-center gap-3 animate-pulse"
                   >
-                    <div className="h-9 w-9 rounded-lg bg-[#EFECE5] dark:bg-[#2C2925] shrink-0" />
+                    <div className="h-9 w-9 rounded-lg bg-[#E6EEF2] dark:bg-[#222D34] shrink-0" />
                     <div className="space-y-2 flex-1 min-w-0">
-                      <div className="h-3.5 w-28 rounded bg-[#EFECE5] dark:bg-[#2C2925]" />
-                      <div className="h-3 w-40 rounded bg-[#F5F2EC] dark:bg-[#26231F]" />
+                      <div className="h-3.5 w-28 rounded bg-[#E6EEF2] dark:bg-[#222D34]" />
+                      <div className="h-3 w-40 rounded bg-[#EFF4F7] dark:bg-[#1E272D]" />
                     </div>
                   </div>
                 ))}
@@ -1310,17 +1310,17 @@ export default function Manager() {
                   <AlertTriangle className="w-5 h-5" />
                 </div>
                 <div className="space-y-1">
-                  <h2 className="text-sm font-semibold text-[#1C1917] dark:text-[#F5F2EC]">
+                  <h2 className="text-sm font-semibold text-[#0F1C24] dark:text-[#EDF3F6]">
                     Unable to load vault
                   </h2>
-                  <p className="text-xs text-[#78716C] dark:text-[#8F877D] leading-relaxed">
+                  <p className="text-xs text-[#5F7380] dark:text-[#8CA0AC] leading-relaxed">
                     {loadError}
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={handleRetryLoad}
-                  className="inline-flex items-center justify-center px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-[#C9542D] hover:bg-[#B04623] dark:bg-[#E06B44] dark:hover:bg-[#EA7E59] text-white shadow-xs transition-colors cursor-pointer"
+                  className="inline-flex items-center justify-center px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-[#0E6B7B] hover:bg-[#0A5663] dark:bg-[#2390A1] dark:hover:bg-[#2BA2B5] text-white shadow-xs transition-colors cursor-pointer"
                 >
                   Retry
                 </button>
@@ -1330,21 +1330,21 @@ export default function Manager() {
             {/* Empty Vault State */}
             {!loading && !loadError && items.length === 0 && (
               <div className="p-7 text-center space-y-3 my-8">
-                <div className="w-10 h-10 mx-auto rounded-xl bg-[#FBF2EC] dark:bg-[#33241D] border border-[#F0D5C8] dark:border-[#4F3328] flex items-center justify-center text-[#C9542D] dark:text-[#E06B44]">
+                <div className="w-10 h-10 mx-auto rounded-xl bg-[#E8F4F6] dark:bg-[#152B31] border border-[#BFE0E6] dark:border-[#244A54] flex items-center justify-center text-[#0E6B7B] dark:text-[#4BB6C6]">
                   <KeyRound className="w-5 h-5" />
                 </div>
                 <div className="space-y-1">
-                  <h2 className="text-sm font-semibold text-[#1C1917] dark:text-[#F5F2EC]">
+                  <h2 className="text-sm font-semibold text-[#0F1C24] dark:text-[#EDF3F6]">
                     No passwords yet
                   </h2>
-                  <p className="text-xs text-[#78716C] dark:text-[#8F877D] leading-relaxed">
+                  <p className="text-xs text-[#5F7380] dark:text-[#8CA0AC] leading-relaxed">
                     Save your first password or import an encrypted backup.
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={handleOpenAdd}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl bg-[#C9542D] hover:bg-[#B04623] dark:bg-[#E06B44] dark:hover:bg-[#EA7E59] text-white shadow-xs transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl bg-[#0E6B7B] hover:bg-[#0A5663] dark:bg-[#2390A1] dark:hover:bg-[#2BA2B5] text-white shadow-xs transition-colors cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Add Password</span>
@@ -1358,14 +1358,14 @@ export default function Manager() {
               items.length > 0 &&
               filteredItems.length === 0 && (
                 <div className="p-7 text-center space-y-3 my-8">
-                  <div className="w-10 h-10 mx-auto rounded-xl bg-[#F5F2EC] dark:bg-[#2A2723] flex items-center justify-center text-[#8C8479] dark:text-[#7E776E]">
+                  <div className="w-10 h-10 mx-auto rounded-xl bg-[#EFF4F7] dark:bg-[#222D34] flex items-center justify-center text-[#6B7F8C] dark:text-[#7D919D]">
                     <Search className="w-4.5 h-4.5" />
                   </div>
                   <div className="space-y-1">
-                    <h2 className="text-sm font-semibold text-[#1C1917] dark:text-[#F5F2EC]">
+                    <h2 className="text-sm font-semibold text-[#0F1C24] dark:text-[#EDF3F6]">
                       No matching passwords
                     </h2>
-                    <p className="text-xs text-[#78716C] dark:text-[#8F877D] leading-relaxed">
+                    <p className="text-xs text-[#5F7380] dark:text-[#8CA0AC] leading-relaxed">
                       Nothing found
                       {searchTerm.trim() ? ` for "${searchTerm.trim()}"` : ""}
                       {selectedCategory !== "All"
@@ -1380,7 +1380,7 @@ export default function Manager() {
                       setSearchTerm("");
                       setSelectedCategory("All");
                     }}
-                    className="inline-flex items-center justify-center px-3.5 py-1.5 text-xs font-medium rounded-lg bg-[#EFECE5] hover:bg-[#E6E1D8] dark:bg-[#2C2925] dark:hover:bg-[#35312C] text-[#1C1917] dark:text-[#F5F2EC] transition-colors cursor-pointer"
+                    className="inline-flex items-center justify-center px-3.5 py-1.5 text-xs font-medium rounded-lg bg-[#F3F7F9] hover:bg-[#E6EEF2] dark:bg-[#242F36] dark:hover:bg-[#2D3A43] text-[#283943] dark:text-[#DCE6EB] border border-[#D4DFE6] dark:border-[#33424B] transition-colors cursor-pointer"
                   >
                     Clear filters
                   </button>
@@ -1404,18 +1404,18 @@ export default function Manager() {
                       aria-current={isSelected ? "true" : undefined}
                       className={`w-full text-left px-3.5 py-3 flex items-center gap-3 border-l-[3px] transition-colors cursor-pointer ${
                         isSelected
-                          ? "bg-[#FBF6F1] dark:bg-[#2A2622] border-l-[#C9542D] dark:border-l-[#E06B44]"
-                          : "border-l-transparent hover:bg-[#FAF8F4] dark:hover:bg-[#26231F]"
+                          ? "bg-[#EDF6F8] dark:bg-[#1D2B32] border-l-[#0E6B7B] dark:border-l-[#2390A1]"
+                          : "border-l-transparent hover:bg-[#F5F9FB] dark:hover:bg-[#1E272D]"
                       }`}
                     >
                       <div className="h-9 w-9 rounded-lg bg-amber-50 dark:bg-amber-500/15 border border-amber-200/80 dark:border-amber-500/25 text-amber-700 dark:text-amber-300 flex items-center justify-center shrink-0">
                         <AlertTriangle className="w-4 h-4" />
                       </div>
                       <div className="min-w-0 flex-1">
-                        <div className="text-sm font-semibold text-[#1C1917] dark:text-[#F5F2EC] truncate">
+                        <div className="text-sm font-semibold text-[#0F1C24] dark:text-[#EDF3F6] truncate">
                           Unreadable entry
                         </div>
-                        <div className="text-xs text-[#8C8479] dark:text-[#8F877D] truncate mt-0.5">
+                        <div className="text-xs text-[#5F7380] dark:text-[#8CA0AC] truncate mt-0.5">
                           Could not decrypt record
                         </div>
                       </div>
@@ -1439,8 +1439,8 @@ export default function Manager() {
                     aria-current={isSelected ? "true" : undefined}
                     className={`w-full text-left px-3.5 py-3 flex items-center gap-3 border-l-[3px] transition-colors cursor-pointer ${
                       isSelected
-                        ? "bg-[#FBF6F1] dark:bg-[#2A2622] border-l-[#C9542D] dark:border-l-[#E06B44]"
-                        : "border-l-transparent hover:bg-[#FAF8F4] dark:hover:bg-[#26231F]"
+                        ? "bg-[#EDF6F8] dark:bg-[#1D2B32] border-l-[#0E6B7B] dark:border-l-[#2390A1]"
+                        : "border-l-transparent hover:bg-[#F5F9FB] dark:hover:bg-[#1E272D]"
                     }`}
                   >
                     <div
@@ -1451,10 +1451,10 @@ export default function Manager() {
                     </div>
 
                     <div className="min-w-0 flex-1">
-                      <div className="text-sm font-semibold text-[#1C1917] dark:text-[#F5F2EC] truncate">
+                      <div className="text-sm font-semibold text-[#0F1C24] dark:text-[#EDF3F6] truncate">
                         {item.site}
                       </div>
-                      <div className="text-xs text-[#78716C] dark:text-[#8F877D] truncate mt-0.5">
+                      <div className="text-xs text-[#5F7380] dark:text-[#8CA0AC] truncate mt-0.5">
                         {item.username}
                       </div>
                     </div>
@@ -1467,7 +1467,7 @@ export default function Manager() {
                           aria-label="Password exposed in a known breach"
                         />
                       )}
-                      <ChevronRight className="w-4 h-4 text-[#C2BAB0] dark:text-[#57524B] lg:hidden" />
+                      <ChevronRight className="w-4 h-4 text-[#A8B9C4] dark:text-[#4B5D68] lg:hidden" />
                     </div>
                   </button>
                 );
@@ -1486,7 +1486,7 @@ export default function Manager() {
           }
           className={`${
             mobileDetailOpen ? "flex" : "hidden lg:flex"
-          } lg:col-span-5 bg-[#FDFCFA] dark:bg-[#1E1C19] p-5 sm:p-7 flex-col overflow-y-auto min-h-0`}
+          } lg:col-span-5 bg-[#FAFDFE] dark:bg-[#171E23] p-5 sm:p-7 flex-col overflow-y-auto min-h-0`}
         >
           {/* MODE A — Add or Edit Password Form */}
           {(panelMode === "add" || panelMode === "edit") && (
@@ -1495,18 +1495,18 @@ export default function Manager() {
                 type="button"
                 onClick={handleBackToList}
                 disabled={saving}
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-[#78716C] dark:text-[#A39B90] hover:text-[#1C1917] dark:hover:text-[#F5F2EC] mb-4 lg:hidden self-start cursor-pointer disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-[#5F7380] dark:text-[#9EB0BA] hover:text-[#0F1C24] dark:hover:text-[#EDF3F6] mb-4 lg:hidden self-start cursor-pointer disabled:opacity-50"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 <span>Back to list</span>
               </button>
 
-              <div className="flex items-start justify-between gap-3 pb-4 border-b border-[#EFEBE3] dark:border-[#2E2B26]">
+              <div className="flex items-start justify-between gap-3 pb-4 border-b border-[#E6EDF1] dark:border-[#242E35]">
                 <div>
-                  <h2 className="text-lg font-semibold tracking-tight text-[#1C1917] dark:text-[#F5F2EC]">
+                  <h2 className="text-lg font-semibold tracking-tight text-[#0F1C24] dark:text-[#EDF3F6]">
                     {panelMode === "edit" ? "Edit Password" : "Add Password"}
                   </h2>
-                  <p className="text-xs text-[#8C8479] dark:text-[#7E776E] mt-0.5">
+                  <p className="text-xs text-[#5F7380] dark:text-[#7D919D] mt-0.5">
                     Encrypted locally with AES-256-GCM before saving.
                   </p>
                 </div>
@@ -1514,7 +1514,7 @@ export default function Manager() {
                   type="button"
                   disabled={saving}
                   onClick={handleCancelForm}
-                  className="px-3 py-1.5 text-xs font-medium rounded-lg text-[#6B645C] dark:text-[#A39B90] hover:text-[#1C1917] dark:hover:text-[#F5F2EC] hover:bg-[#EFECE5] dark:hover:bg-[#2C2925] transition-colors cursor-pointer disabled:opacity-50 shrink-0"
+                  className="px-3 py-1.5 text-xs font-medium rounded-lg bg-[#F3F7F9] hover:bg-[#E6EEF2] dark:bg-[#242F36] dark:hover:bg-[#2D3A43] text-[#283943] dark:text-[#DCE6EB] border border-[#D4DFE6] dark:border-[#33424B] transition-colors cursor-pointer disabled:opacity-50 shrink-0"
                 >
                   Cancel
                 </button>
@@ -1529,7 +1529,7 @@ export default function Manager() {
                 <div>
                   <label
                     htmlFor="entry-site"
-                    className="block text-xs font-medium text-[#57534E] dark:text-[#C5BEB4] mb-1.5"
+                    className="block text-xs font-medium text-[#354853] dark:text-[#B9C9D2] mb-1.5"
                   >
                     Website
                   </label>
@@ -1552,7 +1552,7 @@ export default function Manager() {
                 <div>
                   <label
                     htmlFor="entry-username"
-                    className="block text-xs font-medium text-[#57534E] dark:text-[#C5BEB4] mb-1.5"
+                    className="block text-xs font-medium text-[#354853] dark:text-[#B9C9D2] mb-1.5"
                   >
                     Username or email
                   </label>
@@ -1578,7 +1578,7 @@ export default function Manager() {
                   <div className="flex items-center justify-between gap-2">
                     <label
                       htmlFor="entry-password"
-                      className="block text-xs font-medium text-[#57534E] dark:text-[#C5BEB4]"
+                      className="block text-xs font-medium text-[#354853] dark:text-[#B9C9D2]"
                     >
                       Password
                     </label>
@@ -1586,7 +1586,7 @@ export default function Manager() {
                       type="button"
                       onClick={() => setShowGenerator((prev) => !prev)}
                       aria-expanded={showGenerator}
-                      className="inline-flex items-center gap-1 text-xs font-medium text-[#C9542D] dark:text-[#E06B44] hover:text-[#B04623] dark:hover:text-[#EA7E59] transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1 text-xs font-medium text-[#0B5D6B] dark:text-[#4BB6C6] hover:text-[#0A5663] dark:hover:text-[#63C5D4] transition-colors cursor-pointer"
                     >
                       <SlidersHorizontal className="w-3.5 h-3.5" />
                       <span>
@@ -1620,7 +1620,7 @@ export default function Manager() {
                         onClick={handleQuickGenerate}
                         aria-label="Quick generate strong password"
                         title="Quick generate strong password"
-                        className="p-1.5 rounded-lg text-[#78716C] dark:text-[#A39B90] hover:text-[#C9542D] dark:hover:text-[#E06B44] hover:bg-[#F3EFE8] dark:hover:bg-[#2F2C27] transition-colors cursor-pointer"
+                        className="p-1.5 rounded-lg text-[#5F7380] dark:text-[#9EB0BA] hover:text-[#0E6B7B] dark:hover:text-[#4BB6C6] hover:bg-[#EAF1F5] dark:hover:bg-[#222D34] transition-colors cursor-pointer"
                       >
                         <Wand2 className="w-4 h-4" />
                       </button>
@@ -1633,7 +1633,7 @@ export default function Manager() {
                         title={
                           showFormPassword ? "Hide password" : "Show password"
                         }
-                        className="p-1.5 rounded-lg text-[#78716C] dark:text-[#A39B90] hover:text-[#1C1917] dark:hover:text-[#F5F2EC] hover:bg-[#F3EFE8] dark:hover:bg-[#2F2C27] transition-colors cursor-pointer"
+                        className="p-1.5 rounded-lg text-[#5F7380] dark:text-[#9EB0BA] hover:text-[#0F1C24] dark:hover:text-[#EDF3F6] hover:bg-[#EAF1F5] dark:hover:bg-[#222D34] transition-colors cursor-pointer"
                       >
                         {showFormPassword ? (
                           <EyeOff className="w-4 h-4" />
@@ -1657,7 +1657,7 @@ export default function Manager() {
                             className={`h-1 flex-1 rounded-full transition-colors ${
                               idx < formMeter.filledBars
                                 ? formMeter.barClass
-                                : "bg-[#E7E2D9] dark:bg-[#33302B]"
+                                : "bg-[#DCE6EC] dark:bg-[#2B373F]"
                             }`}
                           />
                         ))}
@@ -1666,7 +1666,7 @@ export default function Manager() {
                         <span className={`font-semibold ${formMeter.textClass}`}>
                           {formStrength.label}
                         </span>
-                        <span className="font-mono text-[#8C8479] dark:text-[#7E776E] tabular-nums">
+                        <span className="font-mono text-[#5F7380] dark:text-[#7D919D] tabular-nums">
                           ~{Math.round(formEntropy)} bits
                         </span>
                       </div>
@@ -1688,7 +1688,7 @@ export default function Manager() {
                 <div>
                   <label
                     htmlFor="entry-category"
-                    className="block text-xs font-medium text-[#57534E] dark:text-[#C5BEB4] mb-1.5"
+                    className="block text-xs font-medium text-[#354853] dark:text-[#B9C9D2] mb-1.5"
                   >
                     Category
                   </label>
@@ -1705,7 +1705,7 @@ export default function Manager() {
                       <option
                         key={category}
                         value={category}
-                        className="bg-white dark:bg-[#211F1C] text-[#1C1917] dark:text-[#F5F2EC]"
+                        className="bg-white dark:bg-[#1A2227] text-[#0F1C24] dark:text-[#EDF3F6]"
                       >
                         {category}
                       </option>
@@ -1717,17 +1717,17 @@ export default function Manager() {
                 <div>
                   <label
                     htmlFor="entry-notes"
-                    className="block text-xs font-medium text-[#57534E] dark:text-[#C5BEB4] mb-1.5"
+                    className="block text-xs font-medium text-[#354853] dark:text-[#B9C9D2] mb-1.5"
                   >
                     Notes{" "}
-                    <span className="font-normal text-[#8C8479] dark:text-[#7E776E]">
+                    <span className="font-normal text-[#6B7F8C] dark:text-[#7D919D]">
                       (optional)
                     </span>
                   </label>
                   <textarea
                     id="entry-notes"
                     name="notes"
-                    rows={3}
+                    rows={2}
                     value={form.notes}
                     onChange={(e) =>
                       setForm((prev) => ({ ...prev, notes: e.target.value }))
@@ -1738,19 +1738,19 @@ export default function Manager() {
                 </div>
 
                 {/* Form Actions */}
-                <div className="pt-4 mt-auto border-t border-[#EFEBE3] dark:border-[#2E2B26] flex items-center justify-end gap-2.5">
+                <div className="pt-4 pb-2 mt-auto border-t border-[#E6EDF1] dark:border-[#242E35] flex items-center justify-end gap-2.5">
                   <button
                     type="button"
                     disabled={saving}
                     onClick={handleCancelForm}
-                    className="px-4 py-2 text-sm font-medium rounded-xl text-[#57534E] dark:text-[#B5AEA4] hover:text-[#1C1917] dark:hover:text-[#F5F2EC] hover:bg-[#EFECE5] dark:hover:bg-[#2C2925] transition-colors cursor-pointer disabled:opacity-50"
+                    className="px-4 py-2 text-sm font-medium rounded-xl bg-[#F3F7F9] hover:bg-[#E6EEF2] dark:bg-[#242F36] dark:hover:bg-[#2D3A43] text-[#283943] dark:text-[#DCE6EB] border border-[#D4DFE6] dark:border-[#33424B] transition-colors cursor-pointer disabled:opacity-50"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={saving}
-                    className="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-semibold rounded-xl bg-[#C9542D] hover:bg-[#B04623] dark:bg-[#E06B44] dark:hover:bg-[#EA7E59] text-white shadow-xs transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-semibold rounded-xl bg-[#0E6B7B] hover:bg-[#0A5663] dark:bg-[#2390A1] dark:hover:bg-[#2BA2B5] text-white shadow-xs transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {saving && <Loader2 className="w-4 h-4 animate-spin" />}
                     <span>
@@ -1772,7 +1772,7 @@ export default function Manager() {
               <button
                 type="button"
                 onClick={handleBackToList}
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-[#78716C] dark:text-[#A39B90] hover:text-[#1C1917] dark:hover:text-[#F5F2EC] mb-4 lg:hidden self-start cursor-pointer"
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-[#5F7380] dark:text-[#9EB0BA] hover:text-[#0F1C24] dark:hover:text-[#EDF3F6] mb-4 lg:hidden self-start cursor-pointer"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 <span>Back to list</span>
@@ -1786,7 +1786,7 @@ export default function Manager() {
                       <AlertTriangle className="w-6 h-6" />
                     </div>
                     <div className="min-w-0">
-                      <h2 className="text-xl font-semibold tracking-tight text-[#1C1917] dark:text-[#F5F2EC]">
+                      <h2 className="text-xl font-semibold tracking-tight text-[#0F1C24] dark:text-[#EDF3F6]">
                         Could not decrypt entry
                       </h2>
                       <span className="inline-flex items-center mt-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300">
@@ -1795,14 +1795,14 @@ export default function Manager() {
                     </div>
                   </div>
 
-                  <div className="bg-white dark:bg-[#25231F] border border-amber-200/80 dark:border-amber-500/25 rounded-xl p-4 space-y-3">
-                    <p className="text-sm text-[#44403C] dark:text-[#D6CFC5] leading-relaxed">
+                  <div className="bg-white dark:bg-[#1E272D] border border-amber-200/80 dark:border-amber-500/25 rounded-xl p-4 space-y-3">
+                    <p className="text-sm text-[#354853] dark:text-[#C5D3DB] leading-relaxed">
                       This record was encrypted with a different vault key or
                       its ciphertext is corrupted. It is kept intact and no
                       placeholder password is displayed.
                     </p>
 
-                    <div className="pt-2 border-t border-[#EFEBE3] dark:border-[#302D28] flex items-center gap-2">
+                    <div className="pt-2 border-t border-[#E8EFF3] dark:border-[#28333B] flex items-center gap-2">
                       {confirmDeleteId === selectedItem.id ? (
                         <div
                           className="flex items-center gap-2"
@@ -1823,7 +1823,7 @@ export default function Manager() {
                             type="button"
                             disabled={deletingId === selectedItem.id}
                             onClick={() => setConfirmDeleteId(null)}
-                            className="px-3 py-1.5 text-xs font-medium rounded-lg bg-[#F5F2EC] dark:bg-[#2C2925] text-[#57534E] dark:text-[#B5AEA4] hover:text-[#1C1917] dark:hover:text-[#F5F2EC] transition-colors cursor-pointer disabled:opacity-50"
+                            className="px-3 py-1.5 text-xs font-medium rounded-lg bg-[#F3F7F9] hover:bg-[#E6EEF2] dark:bg-[#242F36] dark:hover:bg-[#2D3A43] text-[#283943] dark:text-[#DCE6EB] border border-[#D4DFE6] dark:border-[#33424B] transition-colors cursor-pointer disabled:opacity-50"
                           >
                             Cancel
                           </button>
@@ -1841,7 +1841,7 @@ export default function Manager() {
                     </div>
                   </div>
 
-                  <footer className="mt-auto pt-5 flex items-center justify-between text-xs text-[#8C8479] dark:text-[#7E776E]">
+                  <footer className="mt-auto pt-5 flex items-center justify-between text-xs text-[#6B7F8C] dark:text-[#7D919D]">
                     <span>
                       {formatEntryDate(
                         selectedItem.updatedAt || selectedItem.createdAt,
@@ -1884,10 +1884,10 @@ export default function Manager() {
                             {avatar.letter}
                           </div>
                           <div className="min-w-0 flex-1">
-                            <h2 className="text-xl font-semibold tracking-tight text-[#1C1917] dark:text-[#F5F2EC] break-words leading-snug">
+                            <h2 className="text-xl font-semibold tracking-tight text-[#0F1C24] dark:text-[#EDF3F6] break-words leading-snug">
                               {selectedItem.site}
                             </h2>
-                            <span className="inline-flex items-center mt-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#F3EFE8] dark:bg-[#2C2925] text-[#6B645C] dark:text-[#B5AEA4]">
+                            <span className="inline-flex items-center mt-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#E8F0F4] dark:bg-[#222D34] text-[#354853] dark:text-[#B9C9D2]">
                               {selectedItem.category}
                             </span>
                           </div>
@@ -1915,7 +1915,7 @@ export default function Manager() {
                                 type="button"
                                 disabled={isDeleting}
                                 onClick={() => setConfirmDeleteId(null)}
-                                className="px-2.5 py-1.5 text-xs font-medium rounded-lg bg-white dark:bg-[#25231F] border border-[#E5DFD5] dark:border-[#34312C] text-[#57534E] dark:text-[#B5AEA4] hover:text-[#1C1917] dark:hover:text-[#F5F2EC] transition-colors cursor-pointer disabled:opacity-50"
+                                className="px-2.5 py-1.5 text-xs font-medium rounded-lg bg-[#F3F7F9] hover:bg-[#E6EEF2] dark:bg-[#242F36] dark:hover:bg-[#2D3A43] text-[#283943] dark:text-[#DCE6EB] border border-[#D4DFE6] dark:border-[#33424B] transition-colors cursor-pointer disabled:opacity-50"
                               >
                                 Cancel
                               </button>
@@ -1925,9 +1925,9 @@ export default function Manager() {
                               <button
                                 type="button"
                                 onClick={() => handleStartEdit(selectedItem)}
-                                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-white dark:bg-[#25231F] border border-[#E5DFD5] dark:border-[#34312C] text-[#1C1917] dark:text-[#F5F2EC] hover:border-[#D4CBC0] dark:hover:border-[#47423B] hover:bg-[#FAF8F4] dark:hover:bg-[#2C2925] transition-colors cursor-pointer"
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-[#F3F7F9] hover:bg-[#E6EEF2] dark:bg-[#242F36] dark:hover:bg-[#2D3A43] text-[#283943] dark:text-[#DCE6EB] border border-[#D4DFE6] dark:border-[#33424B] transition-colors cursor-pointer"
                               >
-                                <Pencil className="w-3.5 h-3.5 text-[#78716C] dark:text-[#A39B90]" />
+                                <Pencil className="w-3.5 h-3.5 text-[#5F7380] dark:text-[#9EB0BA]" />
                                 <span>Edit</span>
                               </button>
                               <button
@@ -1936,7 +1936,7 @@ export default function Manager() {
                                   setConfirmDeleteId(selectedItem.id)
                                 }
                                 aria-label={`Delete ${selectedItem.site}`}
-                                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-white dark:bg-[#25231F] border border-[#E5DFD5] dark:border-[#34312C] text-[#78716C] dark:text-[#A39B90] hover:text-red-600 dark:hover:text-red-400 hover:border-red-200 dark:hover:border-red-500/30 hover:bg-red-50/70 dark:hover:bg-red-500/10 transition-colors cursor-pointer"
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-[#F3F7F9] dark:bg-[#242F36] border border-[#D4DFE6] dark:border-[#33424B] text-[#475A66] dark:text-[#9EB0BA] hover:text-red-600 dark:hover:text-red-400 hover:border-red-200 dark:hover:border-red-500/30 hover:bg-red-50/70 dark:hover:bg-red-500/10 transition-colors cursor-pointer"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
                                 <span>Delete</span>
@@ -1947,14 +1947,14 @@ export default function Manager() {
                       </header>
 
                       {/* Structured Detail Card */}
-                      <div className="bg-white dark:bg-[#25231F] border border-[#E5DFD5] dark:border-[#34312C] rounded-xl divide-y divide-[#EFEBE3] dark:divide-[#302D28]">
+                      <div className="bg-white dark:bg-[#1E272D] border border-[#D9E2E8] dark:border-[#2C3840] rounded-xl divide-y divide-[#E8EFF3] dark:divide-[#28333B]">
                         {/* Username */}
                         <div className="px-4 py-3.5 flex items-center justify-between gap-3">
                           <div className="min-w-0 flex-1">
-                            <div className="text-[11px] font-medium uppercase tracking-wider text-[#8C8479] dark:text-[#7E776E]">
+                            <div className="text-[11px] font-medium uppercase tracking-wider text-[#6B7F8C] dark:text-[#7D919D]">
                               Username
                             </div>
-                            <div className="text-sm font-medium text-[#1C1917] dark:text-[#F5F2EC] break-all mt-0.5">
+                            <div className="text-sm font-medium text-[#0F1C24] dark:text-[#EDF3F6] break-all mt-0.5">
                               {selectedItem.username}
                             </div>
                           </div>
@@ -1962,7 +1962,7 @@ export default function Manager() {
                             type="button"
                             onClick={() => handleCopyUsername(selectedItem)}
                             aria-label={`Copy username for ${selectedItem.site}`}
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg bg-[#FAF8F4] dark:bg-[#1E1C19] border border-[#E5DFD5] dark:border-[#34312C] text-[#57534E] dark:text-[#C5BEB4] hover:border-[#D4CBC0] dark:hover:border-[#47423B] hover:text-[#1C1917] dark:hover:text-[#F5F2EC] transition-colors cursor-pointer shrink-0"
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg bg-[#F3F7F9] hover:bg-[#E6EEF2] dark:bg-[#242F36] dark:hover:bg-[#2D3A43] text-[#283943] dark:text-[#DCE6EB] border border-[#D4DFE6] dark:border-[#33424B] transition-colors cursor-pointer shrink-0"
                           >
                             {isUserCopied ? (
                               <>
@@ -1983,7 +1983,7 @@ export default function Manager() {
                         {/* Password */}
                         <div className="px-4 py-3.5 space-y-2">
                           <div className="flex items-center justify-between gap-2">
-                            <span className="text-[11px] font-medium uppercase tracking-wider text-[#8C8479] dark:text-[#7E776E]">
+                            <span className="text-[11px] font-medium uppercase tracking-wider text-[#6B7F8C] dark:text-[#7D919D]">
                               Password
                             </span>
                             {selectedPasswordStrength && (
@@ -2005,12 +2005,12 @@ export default function Manager() {
                           <div className="flex flex-wrap items-center justify-between gap-2.5">
                             <div className="min-w-0 flex-1">
                               {isRevealed ? (
-                                <code className="inline-block font-mono text-sm text-[#1C1917] dark:text-[#F5F2EC] bg-[#FAF6F0] dark:bg-[#1B1917] border border-[#E5DFD5] dark:border-[#34312C] px-2.5 py-1 rounded-lg break-all select-all">
+                                <code className="inline-block font-mono text-sm text-[#0F1C24] dark:text-[#EDF3F6] bg-[#F3F7F9] dark:bg-[#12181C] border border-[#D4DFE6] dark:border-[#2D3A43] px-2.5 py-1 rounded-lg break-all select-all">
                                   {selectedItem.password}
                                 </code>
                               ) : (
                                 <span
-                                  className="font-mono text-sm tracking-[0.2em] text-[#78716C] dark:text-[#8F877D] select-none"
+                                  className="font-mono text-sm tracking-[0.2em] text-[#5F7380] dark:text-[#8CA0AC] select-none"
                                   aria-label="Hidden password"
                                 >
                                   ••••••••••••
@@ -2036,8 +2036,8 @@ export default function Manager() {
                                 }
                                 className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg border transition-colors cursor-pointer ${
                                   isRevealed
-                                    ? "bg-[#FBF2EC] dark:bg-[#33241D] border-[#F0D5C8] dark:border-[#4F3328] text-[#C9542D] dark:text-[#E06B44]"
-                                    : "bg-[#FAF8F4] dark:bg-[#1E1C19] border-[#E5DFD5] dark:border-[#34312C] text-[#57534E] dark:text-[#C5BEB4] hover:border-[#D4CBC0] dark:hover:border-[#47423B] hover:text-[#1C1917] dark:hover:text-[#F5F2EC]"
+                                    ? "bg-[#E8F4F6] dark:bg-[#152B31] border-[#BFE0E6] dark:border-[#244A54] text-[#0E6B7B] dark:text-[#4BB6C6]"
+                                    : "bg-[#F3F7F9] hover:bg-[#E6EEF2] dark:bg-[#242F36] dark:hover:bg-[#2D3A43] text-[#283943] dark:text-[#DCE6EB] border-[#D4DFE6] dark:border-[#33424B]"
                                 }`}
                               >
                                 {isRevealed ? (
@@ -2058,7 +2058,7 @@ export default function Manager() {
                                 onClick={() => handleCopyPassword(selectedItem)}
                                 aria-label={`Copy password for ${selectedItem.site}`}
                                 title="Copy password (clears clipboard in 30s)"
-                                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg bg-[#FAF8F4] dark:bg-[#1E1C19] border border-[#E5DFD5] dark:border-[#34312C] text-[#57534E] dark:text-[#C5BEB4] hover:border-[#D4CBC0] dark:hover:border-[#47423B] hover:text-[#1C1917] dark:hover:text-[#F5F2EC] transition-colors cursor-pointer"
+                                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg bg-[#F3F7F9] hover:bg-[#E6EEF2] dark:bg-[#242F36] dark:hover:bg-[#2D3A43] text-[#283943] dark:text-[#DCE6EB] border border-[#D4DFE6] dark:border-[#33424B] transition-colors cursor-pointer"
                               >
                                 {isPassCopied ? (
                                   <>
@@ -2080,7 +2080,7 @@ export default function Manager() {
 
                         {/* Website */}
                         <div className="px-4 py-3.5">
-                          <div className="text-[11px] font-medium uppercase tracking-wider text-[#8C8479] dark:text-[#7E776E]">
+                          <div className="text-[11px] font-medium uppercase tracking-wider text-[#6B7F8C] dark:text-[#7D919D]">
                             Website
                           </div>
                           {safeUrl ? (
@@ -2088,13 +2088,13 @@ export default function Manager() {
                               href={safeUrl}
                               target="_blank"
                               rel="noopener noreferrer"
-                              className="mt-0.5 inline-flex items-center gap-1.5 text-sm font-medium text-[#C9542D] dark:text-[#E06B44] hover:underline break-all"
+                              className="mt-0.5 inline-flex items-center gap-1.5 text-sm font-medium text-[#0B5D6B] dark:text-[#4BB6C6] hover:underline break-all"
                             >
                               <span>{safeUrl}</span>
                               <ExternalLink className="w-3.5 h-3.5 shrink-0" />
                             </a>
                           ) : (
-                            <div className="mt-0.5 text-sm font-medium text-[#1C1917] dark:text-[#F5F2EC] break-all">
+                            <div className="mt-0.5 text-sm font-medium text-[#0F1C24] dark:text-[#EDF3F6] break-all">
                               {selectedItem.site}
                             </div>
                           )}
@@ -2103,10 +2103,10 @@ export default function Manager() {
                         {/* Notes (when present) */}
                         {selectedItem.notes && (
                           <div className="px-4 py-3.5">
-                            <div className="text-[11px] font-medium uppercase tracking-wider text-[#8C8479] dark:text-[#7E776E]">
+                            <div className="text-[11px] font-medium uppercase tracking-wider text-[#6B7F8C] dark:text-[#7D919D]">
                               Notes
                             </div>
-                            <p className="mt-1 text-sm text-[#44403C] dark:text-[#D6CFC5] whitespace-pre-wrap break-words leading-relaxed">
+                            <p className="mt-1 text-sm text-[#354853] dark:text-[#C5D3DB] whitespace-pre-wrap break-words leading-relaxed">
                               {selectedItem.notes}
                             </p>
                           </div>
@@ -2122,7 +2122,7 @@ export default function Manager() {
                               ? "bg-emerald-50/70 dark:bg-emerald-500/[0.08] border-emerald-200/80 dark:border-emerald-500/25"
                               : breach?.status === "error"
                                 ? "bg-amber-50/80 dark:bg-amber-500/[0.08] border-amber-200/80 dark:border-amber-500/25"
-                                : "bg-white dark:bg-[#25231F] border-[#E5DFD5] dark:border-[#34312C]"
+                                : "bg-white dark:bg-[#1E272D] border-[#D9E2E8] dark:border-[#2C3840]"
                         }`}
                       >
                         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -2134,7 +2134,7 @@ export default function Manager() {
                             ) : breach?.status === "error" ? (
                               <AlertTriangle className="w-4.5 h-4.5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
                             ) : (
-                              <Shield className="w-4.5 h-4.5 text-[#8C8479] dark:text-[#8F877D] shrink-0 mt-0.5" />
+                              <Shield className="w-4.5 h-4.5 text-[#6B7F8C] dark:text-[#7D919D] shrink-0 mt-0.5" />
                             )}
 
                             <div className="min-w-0">
@@ -2155,10 +2155,10 @@ export default function Manager() {
                                 </p>
                               ) : (
                                 <>
-                                  <div className="text-xs font-semibold text-[#1C1917] dark:text-[#F5F2EC]">
+                                  <div className="text-xs font-semibold text-[#0F1C24] dark:text-[#EDF3F6]">
                                     Security Check
                                   </div>
-                                  <p className="text-xs text-[#78716C] dark:text-[#8F877D] mt-0.5">
+                                  <p className="text-xs text-[#5F7380] dark:text-[#8CA0AC] mt-0.5">
                                     Check privately against known data breaches.
                                   </p>
                                 </>
@@ -2171,7 +2171,7 @@ export default function Manager() {
                               <button
                                 type="button"
                                 onClick={() => handleStartEdit(selectedItem)}
-                                className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#C9542D] hover:bg-[#B04623] dark:bg-[#E06B44] dark:hover:bg-[#EA7E59] text-white transition-colors cursor-pointer"
+                                className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-[#0E6B7B] hover:bg-[#0A5663] dark:bg-[#2390A1] dark:hover:bg-[#2BA2B5] text-white transition-colors cursor-pointer"
                               >
                                 Update Password
                               </button>
@@ -2181,10 +2181,10 @@ export default function Manager() {
                               type="button"
                               disabled={isChecking}
                               onClick={() => handleCheckBreach(selectedItem)}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-white dark:bg-[#1E1C19] border border-[#E5DFD5] dark:border-[#34312C] text-[#1C1917] dark:text-[#F5F2EC] hover:border-[#D4CBC0] dark:hover:border-[#47423B] hover:bg-[#FAF8F4] dark:hover:bg-[#2C2925] transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-wait"
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-[#F3F7F9] hover:bg-[#E6EEF2] dark:bg-[#242F36] dark:hover:bg-[#2D3A43] text-[#283943] dark:text-[#DCE6EB] border border-[#D4DFE6] dark:border-[#33424B] transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-wait"
                             >
                               {isChecking && (
-                                <Loader2 className="w-3.5 h-3.5 animate-spin text-[#C9542D] dark:text-[#E06B44]" />
+                                <Loader2 className="w-3.5 h-3.5 animate-spin text-[#0E6B7B] dark:text-[#4BB6C6]" />
                               )}
                               <span>
                                 {isChecking
@@ -2201,7 +2201,7 @@ export default function Manager() {
                       </div>
 
                       {/* Quiet Metadata Footer */}
-                      <footer className="mt-auto pt-5 flex items-center justify-between text-xs text-[#8C8479] dark:text-[#7E776E]">
+                      <footer className="mt-auto pt-5 flex items-center justify-between text-xs text-[#6B7F8C] dark:text-[#7D919D]">
                         <span>
                           {formattedUpdated
                             ? `Updated ${formattedUpdated}`
@@ -2223,29 +2223,29 @@ export default function Manager() {
           {panelMode === "view" && !selectedItem && (
             <div className="flex-1 flex flex-col items-center justify-center text-center px-4 py-12">
               {loading ? (
-                <div className="space-y-3 text-[#8C8479] dark:text-[#7E776E]">
-                  <Loader2 className="w-5 h-5 animate-spin mx-auto text-[#C9542D] dark:text-[#E06B44]" />
+                <div className="space-y-3 text-[#6B7F8C] dark:text-[#7D919D]">
+                  <Loader2 className="w-5 h-5 animate-spin mx-auto text-[#0E6B7B] dark:text-[#4BB6C6]" />
                   <p className="text-xs font-medium">Decrypting vault...</p>
                 </div>
               ) : loadError ? (
                 <div className="space-y-2 max-w-xs">
-                  <p className="text-sm font-medium text-[#57534E] dark:text-[#B5AEA4]">
+                  <p className="text-sm font-medium text-[#354853] dark:text-[#B9C9D2]">
                     Vault unavailable
                   </p>
-                  <p className="text-xs text-[#8C8479] dark:text-[#7E776E]">
+                  <p className="text-xs text-[#6B7F8C] dark:text-[#7D919D]">
                     Retry loading your passwords to inspect saved details.
                   </p>
                 </div>
               ) : items.length === 0 ? (
                 <div className="space-y-4 max-w-xs">
-                  <div className="w-12 h-12 mx-auto rounded-xl bg-[#FBF2EC] dark:bg-[#33241D] border border-[#F0D5C8] dark:border-[#4F3328] flex items-center justify-center text-[#C9542D] dark:text-[#E06B44]">
+                  <div className="w-12 h-12 mx-auto rounded-xl bg-[#E8F4F6] dark:bg-[#152B31] border border-[#BFE0E6] dark:border-[#244A54] flex items-center justify-center text-[#0E6B7B] dark:text-[#4BB6C6]">
                     <KeyRound className="w-6 h-6" />
                   </div>
                   <div className="space-y-1.5">
-                    <h2 className="text-base font-semibold text-[#1C1917] dark:text-[#F5F2EC]">
+                    <h2 className="text-base font-semibold text-[#0F1C24] dark:text-[#EDF3F6]">
                       Your vault is ready
                     </h2>
-                    <p className="text-xs text-[#78716C] dark:text-[#8F877D] leading-relaxed">
+                    <p className="text-xs text-[#5F7380] dark:text-[#8CA0AC] leading-relaxed">
                       Add your first password to get started. Everything is
                       encrypted locally on your device before syncing.
                     </p>
@@ -2253,7 +2253,7 @@ export default function Manager() {
                   <button
                     type="button"
                     onClick={handleOpenAdd}
-                    className="inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-semibold rounded-xl bg-[#C9542D] hover:bg-[#B04623] dark:bg-[#E06B44] dark:hover:bg-[#EA7E59] text-white shadow-xs transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-semibold rounded-xl bg-[#0E6B7B] hover:bg-[#0A5663] dark:bg-[#2390A1] dark:hover:bg-[#2BA2B5] text-white shadow-xs transition-colors cursor-pointer"
                   >
                     <Plus className="w-4 h-4 stroke-[2.25]" />
                     <span>Add Password</span>
@@ -2261,14 +2261,14 @@ export default function Manager() {
                 </div>
               ) : (
                 <div className="space-y-3 max-w-xs">
-                  <div className="w-11 h-11 mx-auto rounded-xl bg-[#F3EFE8] dark:bg-[#2A2723] flex items-center justify-center text-[#8C8479] dark:text-[#7E776E]">
+                  <div className="w-11 h-11 mx-auto rounded-xl bg-[#E8F0F4] dark:bg-[#222D34] flex items-center justify-center text-[#6B7F8C] dark:text-[#7D919D]">
                     <Search className="w-5 h-5" />
                   </div>
                   <div className="space-y-1">
-                    <h2 className="text-sm font-semibold text-[#1C1917] dark:text-[#F5F2EC]">
+                    <h2 className="text-sm font-semibold text-[#0F1C24] dark:text-[#EDF3F6]">
                       No password selected
                     </h2>
-                    <p className="text-xs text-[#78716C] dark:text-[#8F877D] leading-relaxed">
+                    <p className="text-xs text-[#5F7380] dark:text-[#8CA0AC] leading-relaxed">
                       Clear your search or choose another category to view
                       saved passwords.
                     </p>
@@ -2279,7 +2279,7 @@ export default function Manager() {
                       setSearchTerm("");
                       setSelectedCategory("All");
                     }}
-                    className="inline-flex items-center justify-center px-3.5 py-1.5 text-xs font-medium rounded-lg bg-[#EFECE5] hover:bg-[#E6E1D8] dark:bg-[#2C2925] dark:hover:bg-[#35312C] text-[#1C1917] dark:text-[#F5F2EC] transition-colors cursor-pointer"
+                    className="inline-flex items-center justify-center px-3.5 py-1.5 text-xs font-medium rounded-lg bg-[#F3F7F9] hover:bg-[#E6EEF2] dark:bg-[#242F36] dark:hover:bg-[#2D3A43] text-[#283943] dark:text-[#DCE6EB] border border-[#D4DFE6] dark:border-[#33424B] transition-colors cursor-pointer"
                   >
                     Clear filters
                   </button>

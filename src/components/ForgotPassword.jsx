@@ -42,33 +42,33 @@ export default function ForgotPassword({ setView }) {
   return (
     <section
       aria-labelledby="forgot-password-heading"
-      className="w-full max-w-[420px] mx-auto bg-white dark:bg-[#211F1C] border border-[#E5DFD5] dark:border-[#33302B] rounded-2xl shadow-[0_1px_2px_rgba(28,25,23,0.04),0_8px_24px_-10px_rgba(28,25,23,0.08)] dark:shadow-[0_12px_30px_-10px_rgba(0,0,0,0.45)] p-7 sm:p-8 transition-colors duration-200"
+      className="w-full max-w-[420px] mx-auto bg-white dark:bg-[#1A2227] border border-[#D9E2E8] dark:border-[#2A353C] rounded-2xl shadow-[0_1px_2px_rgba(15,28,36,0.04),0_8px_24px_-10px_rgba(15,28,36,0.08)] dark:shadow-[0_12px_30px_-10px_rgba(0,0,0,0.48)] p-7 sm:p-8 transition-colors duration-200"
     >
       {submitted ? (
         <div className="text-center">
           <div
-            className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 mx-auto mb-4"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-green-50 dark:bg-green-500/15 text-green-700 dark:text-green-400 mx-auto mb-4"
             aria-hidden="true"
           >
             <CheckCircle2 className="h-5 w-5" />
           </div>
           <h1
             id="forgot-password-heading"
-            className="text-2xl font-semibold tracking-tight text-[#1C1917] dark:text-[#F5F2EC]"
+            className="text-2xl font-semibold tracking-tight text-[#0F1C24] dark:text-[#EDF3F6]"
           >
             Check your inbox
           </h1>
-          <p className="mt-2 text-sm text-[#57534E] dark:text-[#B5AFA6] leading-relaxed">
+          <p className="mt-2 text-sm text-[#475A66] dark:text-[#9EB0BA] leading-relaxed">
             {confirmationMessage}
           </p>
-          <p className="mt-3 text-xs text-[#78716C] dark:text-[#857F76]">
+          <p className="mt-3 text-xs text-[#6D808C] dark:text-[#718591]">
             Don&apos;t see it? Check your spam folder before requesting another
             link.
           </p>
           <button
             type="button"
             onClick={() => setView?.("login")}
-            className="mt-6 h-11 w-full bg-[#C9542D] hover:bg-[#B04623] dark:bg-[#E06B44] dark:hover:bg-[#EA7E59] text-white text-sm font-semibold rounded-xl shadow-xs transition-colors cursor-pointer focus:outline-none focus:ring-3 focus:ring-[#C9542D]/20 dark:focus:ring-[#E06B44]/25 inline-flex items-center justify-center"
+            className="mt-6 h-11 w-full bg-[#0E6B7B] hover:bg-[#0A5663] dark:bg-[#2390A1] dark:hover:bg-[#2BA2B5] text-white text-sm font-semibold rounded-xl shadow-xs transition-colors cursor-pointer focus:outline-none focus:ring-3 focus:ring-[#0E6B7B]/20 dark:focus:ring-[#2390A1]/25 inline-flex items-center justify-center"
           >
             Back to sign in
           </button>
@@ -77,18 +77,18 @@ export default function ForgotPassword({ setView }) {
         <div>
           <div className="text-center mb-7">
             <div
-              className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#FBF0EB] dark:bg-[#E06B44]/15 text-[#C9542D] dark:text-[#EB825E] mx-auto mb-4"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[#E6F3F5] dark:bg-[#132B31] text-[#0E6B7B] dark:text-[#4BB6C6] mx-auto mb-4"
               aria-hidden="true"
             >
               <KeyRound className="h-5 w-5" />
             </div>
             <h1
               id="forgot-password-heading"
-              className="text-2xl font-semibold tracking-tight text-[#1C1917] dark:text-[#F5F2EC]"
+              className="text-2xl font-semibold tracking-tight text-[#0F1C24] dark:text-[#EDF3F6]"
             >
               Reset password
             </h1>
-            <p className="mt-1.5 text-sm text-[#57534E] dark:text-[#B5AFA6]">
+            <p className="mt-1.5 text-sm text-[#475A66] dark:text-[#9EB0BA]">
               We&apos;ll email you a link to set a new master password.
             </p>
           </div>
@@ -97,7 +97,7 @@ export default function ForgotPassword({ setView }) {
             <div className="space-y-1.5">
               <label
                 htmlFor="forgot-email"
-                className="block text-[13px] font-medium text-[#44403C] dark:text-[#E7E2DA]"
+                className="block text-[13px] font-medium text-[#354853] dark:text-[#DCE6EB]"
               >
                 Email
               </label>
@@ -111,14 +111,14 @@ export default function ForgotPassword({ setView }) {
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
                 disabled={isSubmitting}
-                className="h-11 w-full px-3.5 rounded-xl bg-[#FAF8F4] dark:bg-[#171614] border border-[#DBD4C8] dark:border-[#3A3630] text-sm text-[#1C1917] dark:text-[#F5F2EC] placeholder:text-[#9A9185] dark:placeholder:text-[#787168] focus:bg-white dark:focus:bg-[#171614] focus:border-[#C9542D] dark:focus:border-[#E06B44] focus:ring-3 focus:ring-[#C9542D]/15 dark:focus:ring-[#E06B44]/20 focus:outline-none transition-all disabled:opacity-60"
+                className="h-11 w-full px-3.5 rounded-xl bg-[#F3F7F9] dark:bg-[#12181C] border border-[#C8D6DF] dark:border-[#313F48] text-sm text-[#0F1C24] dark:text-[#EDF3F6] placeholder:text-[#7F939F] dark:placeholder:text-[#657985] focus:bg-white dark:focus:bg-[#12181C] focus:border-[#0E6B7B] dark:focus:border-[#2390A1] focus:ring-3 focus:ring-[#0E6B7B]/15 dark:focus:ring-[#2390A1]/20 focus:outline-none transition-all disabled:opacity-60"
               />
             </div>
 
             <button
               type="submit"
               disabled={isSubmitting}
-              className="mt-1 h-11 w-full bg-[#C9542D] hover:bg-[#B04623] dark:bg-[#E06B44] dark:hover:bg-[#EA7E59] text-white text-sm font-semibold rounded-xl shadow-xs transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-3 focus:ring-[#C9542D]/20 dark:focus:ring-[#E06B44]/25 inline-flex items-center justify-center gap-2"
+              className="mt-1 h-11 w-full bg-[#0E6B7B] hover:bg-[#0A5663] dark:bg-[#2390A1] dark:hover:bg-[#2BA2B5] text-white text-sm font-semibold rounded-xl shadow-xs transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus:ring-3 focus:ring-[#0E6B7B]/20 dark:focus:ring-[#2390A1]/25 inline-flex items-center justify-center gap-2"
             >
               {isSubmitting ? (
                 <>
@@ -136,7 +136,7 @@ export default function ForgotPassword({ setView }) {
               type="button"
               onClick={() => setView?.("login")}
               disabled={isSubmitting}
-              className="inline-flex items-center justify-center gap-1.5 text-sm text-[#57534E] hover:text-[#1C1917] dark:text-[#B5AFA6] dark:hover:text-[#F5F2EC] font-medium transition-colors disabled:opacity-50 cursor-pointer"
+              className="inline-flex items-center justify-center gap-1.5 text-sm text-[#475A66] hover:text-[#0F1C24] dark:text-[#9EB0BA] dark:hover:text-[#EDF3F6] font-medium transition-colors disabled:opacity-50 cursor-pointer"
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Back to sign in</span>
