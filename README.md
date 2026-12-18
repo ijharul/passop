@@ -11,7 +11,7 @@ VaultX is a full-stack zero-knowledge password manager built with React, Vite, E
 ## Key Features
 
 - **3-Pane Master–Detail Workspace:** Navigate categories (`Work`, `Developer`, `Finance`, `Social`, `Personal`, `General`), search passwords instantaneously, inspect or edit entries in place, and copy usernames or secrets in one click.
-- **Light & Dark Modes:** Built-in Warm Stone Daylight and Warm Charcoal Dark themes with an instant navbar toggle persisted across tabs and sessions.
+- **Light & Dark Modes:** Built-in Mineral Mist Light and Carbon Graphite Dark themes accented with Deep Petrol Teal and an instant navbar toggle persisted across tabs and sessions.
 - **Client-Side Zero-Knowledge Cryptography:**
   - **PBKDF2-HMAC-SHA256** (`600,000` iterations) with a unique **16-byte random per-user salt**.
   - **HKDF-SHA256 Key Separation** producing two independent keys: a one-way **authentication verifier** (hashed again server-side with `bcrypt` cost `12`) and a **non-extractable `AES-256-GCM` vault key** (`extractable: false`) kept strictly in browser memory.
