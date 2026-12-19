@@ -363,7 +363,7 @@ export default function Signup({ setView }) {
 
           <div
             style={{ colorScheme: "light" }}
-            className={`flex justify-center ${isBusy ? "pointer-events-none opacity-60" : ""}`}
+            className={`flex justify-center shrink-0 min-h-[44px] ${isBusy ? "pointer-events-none opacity-60" : ""}`}
           >
             <GoogleLogin
               key={isDark ? "dark" : "light"}
@@ -372,6 +372,7 @@ export default function Signup({ setView }) {
               text="continue_with"
               useOneTap={false}
               ux_mode="popup"
+              containerProps={{ style: { minHeight: 44, height: "auto" } }}
               onSuccess={handleGoogleSuccess}
               onError={() =>
                 toast.error("Google sign-in failed. Please try again.")
