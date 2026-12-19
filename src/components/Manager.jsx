@@ -1084,7 +1084,7 @@ export default function Manager() {
     : 0;
 
   return (
-    <div className="max-w-6xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-7 flex-1 flex flex-col">
+    <div className="w-full flex-1 flex flex-col min-h-0">
       {/* Hidden Backup File Input */}
       <label htmlFor="vault-import-file" className="sr-only">
         Import encrypted backup file
@@ -1098,14 +1098,14 @@ export default function Manager() {
         className="hidden"
       />
 
-      {/* Unified 3-Pane Application Workspace Frame */}
-      <div className="bg-white dark:bg-[#1A2227] border border-[#D9E2E8] dark:border-[#2A353C] rounded-2xl shadow-[0_2px_12px_rgba(15,28,36,0.06)] dark:shadow-[0_12px_32px_rgba(0,0,0,0.48)] overflow-hidden grid grid-cols-1 lg:grid-cols-12 min-h-[580px] lg:max-h-[max(580px,calc(100vh-10rem))] flex-1">
+      {/* Full-Viewport 3-Pane Application Workspace */}
+      <div className="bg-white dark:bg-[#1A2227] flex-1 flex flex-col lg:flex-row min-h-0 overflow-hidden">
         {/* PANE 1 — Slim Left Sidebar */}
         <aside
           aria-label="Vault categories and backup tools"
           className={`${
             mobileDetailOpen ? "hidden lg:flex" : "flex"
-          } lg:col-span-3 bg-[#F5F8FA] dark:bg-[#151B1F] border-b lg:border-b-0 lg:border-r border-[#D9E2E8] dark:border-[#263138] p-4 flex-col justify-between gap-4 min-h-0`}
+          } lg:w-[240px] xl:w-[260px] shrink-0 bg-[#F5F8FA] dark:bg-[#151B1F] border-b lg:border-b-0 lg:border-r border-[#D9E2E8] dark:border-[#263138] p-4 flex-col justify-between gap-4 min-h-0`}
         >
           <div className="flex flex-col min-h-0">
             <button
@@ -1120,7 +1120,7 @@ export default function Manager() {
             {/* Mobile Compact Horizontal Category Strip */}
             <nav
               aria-label="Password categories"
-              className="flex lg:hidden items-center gap-1.5 overflow-x-auto pt-3 pb-0.5 -mx-1 px-1"
+              className="flex lg:hidden no-scrollbar items-center gap-1.5 overflow-x-auto pt-3 pb-0.5 -mx-1 px-1"
             >
               {CATEGORY_NAV.map((cat) => {
                 const Icon = cat.icon;
@@ -1248,22 +1248,22 @@ export default function Manager() {
           aria-label="Saved passwords list"
           className={`${
             mobileDetailOpen ? "hidden lg:flex" : "flex"
-          } lg:col-span-4 border-b lg:border-b-0 lg:border-r border-[#D9E2E8] dark:border-[#263138] flex-col bg-white dark:bg-[#1A2227] min-h-0`}
+          } lg:w-[320px] xl:w-[360px] shrink-0 border-b lg:border-b-0 lg:border-r border-[#D9E2E8] dark:border-[#263138] flex-col bg-white dark:bg-[#1A2227] min-h-0`}
         >
           {/* Pinned Top Search Bar */}
           <div className="p-3.5 border-b border-[#E6EDF1] dark:border-[#242E35] shrink-0">
-            <div className="relative">
+            <div className="flex items-center gap-2 h-10 px-3 bg-[#F3F7F9] dark:bg-[#12181C] border border-[#C8D6DF] dark:border-[#313F48] rounded-xl focus-within:bg-white dark:focus-within:bg-[#1A2227] focus-within:border-[#0E6B7B] dark:focus-within:border-[#2390A1] focus-within:ring-3 focus-within:ring-[#0E6B7B]/15 dark:focus-within:ring-[#2390A1]/20 transition-all">
               <label htmlFor="vault-search" className="sr-only">
                 Search passwords
               </label>
-              <Search className="w-4 h-4 text-[#6B7F8C] dark:text-[#7D919D] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="w-4 h-4 text-[#6B7F8C] dark:text-[#7D919D] shrink-0 pointer-events-none" />
               <input
                 id="vault-search"
                 type="text"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder="Search passwords..."
-                className="w-full pl-9 pr-8 py-2 text-sm bg-[#F3F7F9] dark:bg-[#12181C] border border-[#C8D6DF] dark:border-[#313F48] text-[#0F1C24] dark:text-[#EDF3F6] placeholder:text-[#7C8F9B] dark:placeholder:text-[#5F7380] rounded-xl focus:bg-white dark:focus:bg-[#1A2227] focus:border-[#0E6B7B] dark:focus:border-[#2390A1] focus:ring-3 focus:ring-[#0E6B7B]/15 dark:focus:ring-[#2390A1]/20 focus:outline-none transition-all"
+                className="w-full min-w-0 bg-transparent text-sm text-[#0F1C24] dark:text-[#EDF3F6] placeholder:text-[#7C8F9B] dark:placeholder:text-[#5F7380] focus:outline-none"
               />
               {searchTerm.length > 0 && (
                 <button
@@ -1271,7 +1271,7 @@ export default function Manager() {
                   onClick={() => setSearchTerm("")}
                   aria-label="Clear search"
                   title="Clear search"
-                  className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-lg text-[#6B7F8C] dark:text-[#7D919D] hover:text-[#0F1C24] dark:hover:text-[#EDF3F6] hover:bg-[#E5EFF3] dark:hover:bg-[#222D34] transition-colors cursor-pointer"
+                  className="p-1 rounded-lg text-[#6B7F8C] dark:text-[#7D919D] hover:text-[#0F1C24] dark:hover:text-[#EDF3F6] hover:bg-[#E5EFF3] dark:hover:bg-[#222D34] transition-colors cursor-pointer shrink-0"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -1329,7 +1329,7 @@ export default function Manager() {
 
             {/* Empty Vault State */}
             {!loading && !loadError && items.length === 0 && (
-              <div className="p-7 text-center space-y-3 my-8">
+              <div className="p-7 text-center space-y-3 my-8 lg:my-16">
                 <div className="w-10 h-10 mx-auto rounded-xl bg-[#E8F4F6] dark:bg-[#152B31] border border-[#BFE0E6] dark:border-[#244A54] flex items-center justify-center text-[#0E6B7B] dark:text-[#4BB6C6]">
                   <KeyRound className="w-5 h-5" />
                 </div>
@@ -1338,13 +1338,13 @@ export default function Manager() {
                     No passwords yet
                   </h2>
                   <p className="text-xs text-[#5F7380] dark:text-[#8CA0AC] leading-relaxed">
-                    Save your first password or import an encrypted backup.
+                    Your encrypted entries will appear here once added.
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={handleOpenAdd}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl bg-[#0E6B7B] hover:bg-[#0A5663] dark:bg-[#2390A1] dark:hover:bg-[#2BA2B5] text-white shadow-xs transition-colors cursor-pointer"
+                  className="inline-flex lg:hidden items-center gap-1.5 px-3.5 py-2 text-xs font-semibold rounded-xl bg-[#0E6B7B] hover:bg-[#0A5663] dark:bg-[#2390A1] dark:hover:bg-[#2BA2B5] text-white shadow-xs transition-colors cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Add Password</span>
@@ -1486,11 +1486,11 @@ export default function Manager() {
           }
           className={`${
             mobileDetailOpen ? "flex" : "hidden lg:flex"
-          } lg:col-span-5 bg-[#FAFDFE] dark:bg-[#171E23] p-5 sm:p-7 flex-col overflow-y-auto min-h-0`}
+          } flex-1 min-w-0 bg-[#FAFDFE] dark:bg-[#171E23] p-5 sm:p-8 lg:p-10 flex-col overflow-y-auto min-h-0`}
         >
           {/* MODE A — Add or Edit Password Form */}
           {(panelMode === "add" || panelMode === "edit") && (
-            <div className="flex-1 flex flex-col">
+            <div className="flex-1 flex flex-col w-full max-w-2xl mx-auto">
               <button
                 type="button"
                 onClick={handleBackToList}
@@ -1768,7 +1768,7 @@ export default function Manager() {
 
           {/* MODE B — Viewing Selected Password */}
           {panelMode === "view" && selectedItem && (
-            <div className="flex-1 flex flex-col">
+            <div className="flex-1 flex flex-col w-full max-w-2xl mx-auto">
               <button
                 type="button"
                 onClick={handleBackToList}
@@ -2237,27 +2237,68 @@ export default function Manager() {
                   </p>
                 </div>
               ) : items.length === 0 ? (
-                <div className="space-y-4 max-w-xs">
-                  <div className="w-12 h-12 mx-auto rounded-xl bg-[#E8F4F6] dark:bg-[#152B31] border border-[#BFE0E6] dark:border-[#244A54] flex items-center justify-center text-[#0E6B7B] dark:text-[#4BB6C6]">
-                    <KeyRound className="w-6 h-6" />
+                <div className="space-y-6 max-w-md w-full">
+                  <div className="space-y-4">
+                    <div className="w-14 h-14 mx-auto rounded-2xl bg-[#E8F4F6] dark:bg-[#152B31] border border-[#BFE0E6] dark:border-[#244A54] flex items-center justify-center text-[#0E6B7B] dark:text-[#4BB6C6] shadow-xs">
+                      <KeyRound className="w-7 h-7" />
+                    </div>
+                    <div className="space-y-1.5">
+                      <h2 className="text-xl font-semibold tracking-tight text-[#0F1C24] dark:text-[#EDF3F6]">
+                        Your vault is ready
+                      </h2>
+                      <p className="text-sm text-[#5F7380] dark:text-[#8CA0AC] leading-relaxed">
+                        Save your first login or import an encrypted VaultX backup.
+                        Everything is encrypted locally on your device before syncing.
+                      </p>
+                    </div>
                   </div>
-                  <div className="space-y-1.5">
-                    <h2 className="text-base font-semibold text-[#0F1C24] dark:text-[#EDF3F6]">
-                      Your vault is ready
-                    </h2>
-                    <p className="text-xs text-[#5F7380] dark:text-[#8CA0AC] leading-relaxed">
-                      Add your first password to get started. Everything is
-                      encrypted locally on your device before syncing.
-                    </p>
+
+                  <div className="flex flex-wrap items-center justify-center gap-3">
+                    <button
+                      type="button"
+                      onClick={handleOpenAdd}
+                      className="inline-flex items-center gap-1.5 px-5 py-2.5 text-sm font-semibold rounded-xl bg-[#0E6B7B] hover:bg-[#0A5663] dark:bg-[#2390A1] dark:hover:bg-[#2BA2B5] text-white shadow-xs transition-colors cursor-pointer"
+                    >
+                      <Plus className="w-4 h-4 stroke-[2.25]" />
+                      <span>Add Password</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => fileInputRef.current?.click()}
+                      disabled={importing}
+                      className="inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium rounded-xl bg-white hover:bg-[#EDF3F6] dark:bg-[#1E272D] dark:hover:bg-[#27323A] text-[#354853] dark:text-[#DCE6EB] border border-[#D4DFE6] dark:border-[#2E3B43] transition-colors cursor-pointer disabled:opacity-50"
+                    >
+                      <Upload className="w-4 h-4" />
+                      <span>Import Backup</span>
+                    </button>
                   </div>
-                  <button
-                    type="button"
-                    onClick={handleOpenAdd}
-                    className="inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-semibold rounded-xl bg-[#0E6B7B] hover:bg-[#0A5663] dark:bg-[#2390A1] dark:hover:bg-[#2BA2B5] text-white shadow-xs transition-colors cursor-pointer"
-                  >
-                    <Plus className="w-4 h-4 stroke-[2.25]" />
-                    <span>Add Password</span>
-                  </button>
+
+                  <div className="pt-4 border-t border-[#E6EDF1] dark:border-[#242E35] grid grid-cols-3 gap-3 text-center">
+                    <div className="space-y-1">
+                      <p className="text-xs font-semibold text-[#0F1C24] dark:text-[#EDF3F6]">
+                        AES-256-GCM
+                      </p>
+                      <p className="text-[11px] text-[#6B7F8C] dark:text-[#7D919D]">
+                        On-device crypto
+                      </p>
+                    </div>
+                    <div className="space-y-1">
+                      <p className="text-xs font-semibold text-[#0F1C24] dark:text-[#EDF3F6]">
+                        Zero-Knowledge
+                      </p>
+                      <p className="text-[11px] text-[#6B7F8C] dark:text-[#7D919D]">
+                        Key stays local
+                      </p>
+                    </div>
+                    <div className="space-y-1">
+                      <p className="text-xs font-semibold text-[#0F1C24] dark:text-[#EDF3F6]">
+                        Breach Alerts
+                      </p>
+                      <p className="text-[11px] text-[#6B7F8C] dark:text-[#7D919D]">
+                        HIBP k-Anonymity
+                      </p>
+                    </div>
+                  </div>
                 </div>
               ) : (
                 <div className="space-y-3 max-w-xs">

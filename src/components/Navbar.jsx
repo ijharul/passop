@@ -8,7 +8,7 @@ export default function Navbar({ onNavigateHome }) {
 
   return (
     <header className="h-15 bg-[#F5F8FA]/95 dark:bg-[#151B1F]/95 backdrop-blur-md border-b border-[#D9E2E8] dark:border-[#263138] sticky top-0 z-40 transition-colors">
-      <div className="max-w-6xl mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-3">
+      <div className="w-full h-full px-4 sm:px-6 flex items-center justify-between gap-3">
         <button
           type="button"
           onClick={() => onNavigateHome?.()}

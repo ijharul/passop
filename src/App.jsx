@@ -137,7 +137,7 @@ function App() {
 
     if (isUnlocked) {
       return (
-        <div className="w-full flex-1 flex flex-col fade-in">
+        <div className="w-full flex-1 flex flex-col min-h-0 fade-in">
           <Manager />
         </div>
       );
@@ -147,10 +147,18 @@ function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col app-backdrop text-[#0F1C24] dark:text-[#EDF3F6] font-sans antialiased transition-colors duration-200 selection:bg-[#0E6B7B]/20 dark:selection:bg-[#2390A1]/25">
+    <div
+      className={`${
+        isUnlocked ? "min-h-screen lg:h-screen lg:overflow-hidden" : "min-h-screen"
+      } flex flex-col app-backdrop text-[#0F1C24] dark:text-[#EDF3F6] font-sans antialiased transition-colors duration-200 selection:bg-[#0E6B7B]/20 dark:selection:bg-[#2390A1]/25`}
+    >
       <Navbar onNavigateHome={handleNavigateHome} />
-      <main className="flex-1 w-full flex flex-col">{renderMainContent()}</main>
-      <Footer />
+      <main className={`flex-1 w-full flex flex-col ${isUnlocked ? "min-h-0" : ""}`}>
+        {renderMainContent()}
+      </main>
+      <div className={isUnlocked ? "lg:hidden" : ""}>
+        <Footer />
+      </div>
     </div>
   );
 }
