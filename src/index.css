@@ -27,6 +27,12 @@
     scrollbar-color: #2F3C44 transparent;
   }
 
+  /* Prevent browsers from painting an opaque white box behind the GSI iframe in dark mode */
+  iframe[src^="https://accounts.google.com/gsi/"] {
+    color-scheme: light;
+    background-color: transparent;
+  }
+
   code,
   pre,
   kbd,

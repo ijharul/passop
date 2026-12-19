@@ -362,6 +362,7 @@ export default function Signup({ setView }) {
           </div>
 
           <div
+            style={{ colorScheme: "light" }}
             className={`flex justify-center ${isBusy ? "pointer-events-none opacity-60" : ""}`}
           >
             <GoogleLogin
