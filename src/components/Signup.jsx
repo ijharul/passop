@@ -370,6 +370,8 @@ export default function Signup({ setView }) {
               theme={isDark ? "filled_black" : "outline"}
               shape="pill"
               text="continue_with"
+              useOneTap={false}
+              ux_mode="popup"
               onSuccess={handleGoogleSuccess}
               onError={() =>
                 toast.error("Google sign-in failed. Please try again.")
