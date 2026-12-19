@@ -20,7 +20,7 @@ VaultX is designed around a zero-knowledge client-side encryption model:
 - **In-Memory Key Handling:** The decrypted vault key exists only in browser memory while unlocked and is discarded on manual lock, inactivity auto-lock, or sign-out.
 - **Google OAuth Separation:** Google OAuth is used strictly for identity authentication; OAuth users maintain a separate client-side vault passphrase so neither Google nor the VaultX server can decrypt vault entries.
 - **Breach Check Privacy:** Have I Been Pwned checks execute client-side using SHA-1 k-anonymity (only a 5-character hash prefix leaves the browser).
-- **Web & API Hardening:** The backend enforces `HttpOnly` JWT session cookies, Helmet headers, strict CORS allowlists, rate limiting, and Zod schema validation. Production frontend deployments enforce strict CSP, HSTS, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, and `Permissions-Policy`.
+- **Web & API Hardening:** The backend enforces `HttpOnly` JWT session cookies, Helmet headers, strict CORS allowlists, rate limiting, and Zod schema validation. Production frontend deployments enforce strict CSP, HSTS, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, and `Permissions-Policy`.
 
 ---
 

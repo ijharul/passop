@@ -652,12 +652,19 @@ const forgotPassword = async (email, options = {}) => {
     throw new AppError(503, "EMAIL_NOT_CONFIGURED", message);
   }
 
+  const { FRONTEND_URL, NODE_ENV } = env;
   const normalizedEmail = String(email).trim().toLowerCase();
   const db = await connectDB();
   const users = db.collection("users");
 
   const user = await users.findOne({ email: normalizedEmail });
   if (!user || user.provider !== "local") {
+    if (NODE_ENV !== "test") {
+      console.info("[forgot-password] skipped:", {
+        reason: user ? "non_local_provider" : "not_found",
+        ...(user ? { provider: user.provider || "missing" } : {}),
+      });
+    }
     return { msg: GENERIC_FORGOT_PASSWORD_MSG };
   }
 
@@ -666,6 +673,9 @@ const forgotPassword = async (email, options = {}) => {
     user.resetRequestedAt &&
     now.getTime() - new Date(user.resetRequestedAt).getTime() < RESET_COOLDOWN_MS
   ) {
+    if (NODE_ENV !== "test") {
+      console.info("[forgot-password] skipped:", { reason: "cooldown" });
+    }
     return { msg: GENERIC_FORGOT_PASSWORD_MSG };
   }
 
@@ -685,7 +695,6 @@ const forgotPassword = async (email, options = {}) => {
     }
   );
 
-  const { FRONTEND_URL, NODE_ENV } = env;
   const frontendBase = String(FRONTEND_URL || "").replace(/\/+$/, "");
   const resetUrl = `${frontendBase}/reset-password?token=${encodeURIComponent(
     rawToken
@@ -733,7 +742,14 @@ const forgotPassword = async (email, options = {}) => {
     ((opts) => defaultSendMail(opts, transportConfig));
 
   try {
-    await sendMail(mailOptions);
+    const info = await sendMail(mailOptions);
+    if (NODE_ENV !== "test") {
+      console.info("[forgot-password] sent:", {
+        transport: transportConfig.mode,
+        ...(info && info.messageId ? { messageId: info.messageId } : {}),
+        ...(info && info.status ? { status: info.status } : {}),
+      });
+    }
   } catch (err) {
     await users.updateOne(
       { _id: user._id, resetTokenHash: tokenHash },
