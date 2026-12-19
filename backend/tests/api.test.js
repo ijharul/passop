@@ -662,11 +662,17 @@ beforeEach(async () => {
   await ensureIndexes();
 
   delete process.env.GOOGLE_CLIENT_ID;
+  delete process.env.BREVO_API_KEY;
+  delete process.env.RESEND_API_KEY;
+  delete process.env.MAIL_FROM;
+  delete process.env.GMAIL_USER;
+  delete process.env.GMAIL_APP_PASSWORD;
   process.env.ALLOWED_ORIGINS = "http://localhost:5173";
   process.env.FRONTEND_URL = "http://localhost:5173";
 
   authService.setGoogleVerifier(null);
   authService.setMailSender(null);
+  authService.setMailFetchImpl(null);
   breachService.setFetchImpl(null);
 
   app = createApp({ disableRateLimit: true });
@@ -674,8 +680,14 @@ beforeEach(async () => {
 
 afterEach(() => {
   delete process.env.GOOGLE_CLIENT_ID;
+  delete process.env.BREVO_API_KEY;
+  delete process.env.RESEND_API_KEY;
+  delete process.env.MAIL_FROM;
+  delete process.env.GMAIL_USER;
+  delete process.env.GMAIL_APP_PASSWORD;
   authService.setGoogleVerifier(null);
   authService.setMailSender(null);
+  authService.setMailFetchImpl(null);
   breachService.setFetchImpl(null);
 });
 
@@ -1185,6 +1197,192 @@ describe("6. Google OAuth Security & Vault Key Setup", () => {
 describe("7. Password Reset Flow (Hashed Token, Revocation, Vault Wipe, Mail Failure Cleanup)", () => {
   const GENERIC_MSG =
     "If an account exists for that email, a password reset link has been sent.";
+
+  test("Forgot password returns 503 EMAIL_NOT_CONFIGURED identically for existing and unknown emails when no mail transport is configured", async () => {
+    const email = "no-mailer@example.com";
+    await signupAndLogin(app, { email });
+
+    const existingRes = await request(app)
+      .post("/api/v1/auth/forgot-password")
+      .send({ email });
+    const unknownRes = await request(app)
+      .post("/api/v1/auth/forgot-password")
+      .send({ email: "nobody-no-mailer@example.com" });
+
+    assert.equal(existingRes.status, 503);
+    assert.equal(existingRes.body.code, "EMAIL_NOT_CONFIGURED");
+    assert.equal(unknownRes.status, 503);
+    assert.equal(unknownRes.body.code, "EMAIL_NOT_CONFIGURED");
+    assert.equal(existingRes.body.msg, unknownRes.body.msg);
+
+    const userDoc = await mockDb.collection("users").findOne({ email });
+    assert.equal(userDoc.resetTokenHash, undefined);
+    assert.equal(userDoc.resetExpires, undefined);
+  });
+
+  test("BREVO_API_KEY without MAIL_FROM or GMAIL_USER returns 503 EMAIL_NOT_CONFIGURED", async () => {
+    process.env.BREVO_API_KEY = "xkeysib-test-missing-sender";
+
+    const res = await request(app)
+      .post("/api/v1/auth/forgot-password")
+      .send({ email: "missing-sender@example.com" });
+
+    assert.equal(res.status, 503);
+    assert.equal(res.body.code, "EMAIL_NOT_CONFIGURED");
+  });
+
+  test("Sends password reset via Brevo HTTPS API (preferred over Resend when both are set)", async () => {
+    const email = "brevo-user@example.com";
+    await signupAndLogin(app, { email });
+
+    process.env.BREVO_API_KEY = "xkeysib-test-key-123";
+    process.env.RESEND_API_KEY = "re_test_secondary_456";
+    process.env.MAIL_FROM = "VaultX Security <sender@example.com>";
+
+    let capturedUrl = null;
+    let capturedOpts = null;
+    authService.setMailFetchImpl(async (url, opts) => {
+      capturedUrl = url;
+      capturedOpts = opts;
+      return { ok: true, status: 201, async text() { return "{}"; } };
+    });
+
+    const res = await request(app)
+      .post("/api/v1/auth/forgot-password")
+      .send({ email });
+
+    assert.equal(res.status, 200);
+    assert.equal(res.body.msg, GENERIC_MSG);
+    assert.equal(capturedUrl, "https://api.brevo.com/v3/smtp/email");
+    assert.equal(capturedOpts.method, "POST");
+    assert.equal(capturedOpts.headers["api-key"], "xkeysib-test-key-123");
+
+    const body = JSON.parse(capturedOpts.body);
+    assert.deepEqual(body.sender, {
+      name: "VaultX Security",
+      email: "sender@example.com",
+    });
+    assert.deepEqual(body.to, [{ email }]);
+    assert.match(body.textContent, /\/reset-password\?token=[0-9a-f]{64}/);
+    assert.match(body.htmlContent, /\/reset-password\?token=[0-9a-f]{64}/);
+  });
+
+  test("Sends password reset via Resend HTTPS API with default sender and cleans up DB on non-OK response", async () => {
+    const email = "resend-user@example.com";
+    await signupAndLogin(app, { email });
+
+    process.env.RESEND_API_KEY = "re_test_key_789";
+
+    let capturedUrl = null;
+    let capturedOpts = null;
+    authService.setMailFetchImpl(async (url, opts) => {
+      capturedUrl = url;
+      capturedOpts = opts;
+      return { ok: true, status: 200, async text() { return '{"id":"email_1"}'; } };
+    });
+
+    const okRes = await request(app)
+      .post("/api/v1/auth/forgot-password")
+      .send({ email });
+
+    assert.equal(okRes.status, 200);
+    assert.equal(okRes.body.msg, GENERIC_MSG);
+    assert.equal(capturedUrl, "https://api.resend.com/emails");
+    assert.equal(capturedOpts.headers.Authorization, "Bearer re_test_key_789");
+
+    const body = JSON.parse(capturedOpts.body);
+    assert.equal(body.from, "VaultX <onboarding@resend.dev>");
+    assert.deepEqual(body.to, [email]);
+    assert.match(body.text, /\/reset-password\?token=[0-9a-f]{64}/);
+
+    // Clear cooldown and simulate upstream failure -> generic 200 + DB cleanup
+    const failEmail = "resend-fail@example.com";
+    await signupAndLogin(app, { email: failEmail });
+    authService.setMailFetchImpl(async () => ({
+      ok: false,
+      status: 403,
+      async text() {
+        return '{"message":"domain not verified"}';
+      },
+    }));
+
+    const failRes = await request(app)
+      .post("/api/v1/auth/forgot-password")
+      .send({ email: failEmail });
+
+    assert.equal(failRes.status, 200);
+    assert.equal(failRes.body.msg, GENERIC_MSG);
+
+    const failedDoc = await mockDb.collection("users").findOne({ email: failEmail });
+    assert.equal(failedDoc.resetTokenHash, undefined);
+    assert.equal(failedDoc.resetExpires, undefined);
+    assert.equal(failedDoc.resetRequestedAt, undefined);
+  });
+
+  test("Signup with an email owned by a Google account returns 409 mentioning Google Sign-In", async () => {
+    const email = "google-existing@example.com";
+    await mockDb.collection("users").insertOne({
+      name: "Google Owner",
+      email,
+      provider: "google",
+      googleId: "google-sub-existing",
+      hasVaultKey: false,
+      tokenVersion: 0,
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    });
+
+    const res = await request(app)
+      .post("/api/v1/auth/signup")
+      .send(makeSignupPayload({ email }));
+
+    assert.equal(res.status, 409);
+    assert.equal(res.body.code, "EMAIL_EXISTS");
+    assert.match(res.body.msg, /Google Sign-In/i);
+  });
+
+  test("Legacy local account (password field, no passwordHash) can reset and cleans up legacy password field", async () => {
+    const email = "legacy-local@example.com";
+    await mockDb.collection("users").insertOne({
+      name: "Legacy User",
+      email,
+      provider: "local",
+      password: "legacy-bcrypt-hash-placeholder",
+      createdAt: new Date(),
+    });
+
+    let capturedMail = null;
+    authService.setMailSender(async (mailOptions) => {
+      capturedMail = mailOptions;
+    });
+
+    const forgotRes = await request(app)
+      .post("/api/v1/auth/forgot-password")
+      .send({ email });
+    assert.equal(forgotRes.status, 200);
+    assert.ok(capturedMail);
+
+    const resetUrl = extractResetUrlFromMail(capturedMail);
+    const rawToken = new URL(resetUrl).searchParams.get("token");
+
+    const resetRes = await request(app)
+      .post("/api/v1/auth/reset-password")
+      .send({
+        email,
+        token: rawToken,
+        authHash: makeAuthHash(),
+        kdfSalt: makeSalt(),
+        kdfIterations: 600000,
+        keyCheck: makeKeyCheck(),
+        confirmVaultWipe: true,
+      });
+    assert.equal(resetRes.status, 200);
+
+    const migrated = await mockDb.collection("users").findOne({ email });
+    assert.equal(migrated.password, undefined);
+    assert.equal(typeof migrated.passwordHash, "string");
+    assert.equal(migrated.hasVaultKey, true);
+  });
 
   test("Forgot password on unknown email returns generic 200 and sends no mail", async () => {
     let mailCallCount = 0;

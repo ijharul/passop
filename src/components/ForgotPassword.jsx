@@ -65,6 +65,11 @@ export default function ForgotPassword({ setView }) {
             Don&apos;t see it? Check your spam folder before requesting another
             link.
           </p>
+          <p className="mt-2 text-xs text-[#6D808C] dark:text-[#718591]">
+            Signed up with Google? Return to sign in and use Continue with
+            Google instead — Google accounts don&apos;t receive password reset
+            emails.
+          </p>
           <button
             type="button"
             onClick={() => setView?.("login")}

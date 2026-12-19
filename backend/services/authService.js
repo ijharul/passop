@@ -17,11 +17,16 @@ const DEFAULT_KDF_ITERATIONS = 600000;
 const RESET_TOKEN_TTL_MS = 15 * 60 * 1000;
 const RESET_COOLDOWN_MS = 2 * 60 * 1000;
 const REFRESH_COOKIE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
+const MAIL_TIMEOUT_MS = 10000;
 const GENERIC_FORGOT_PASSWORD_MSG =
   "If an account exists for that email, a password reset link has been sent.";
+const DEFAULT_MAIL_FROM_NAME = "VaultX";
+const DEFAULT_RESEND_FROM = "VaultX <onboarding@resend.dev>";
+const SIMPLE_EMAIL_REGEX = /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/;
 
 let customGoogleVerifier = null;
 let customMailSender = null;
+let customMailFetchImpl = null;
 
 const setGoogleVerifier = (fn) => {
   customGoogleVerifier = typeof fn === "function" ? fn : null;
@@ -29,6 +34,10 @@ const setGoogleVerifier = (fn) => {
 
 const setMailSender = (fn) => {
   customMailSender = typeof fn === "function" ? fn : null;
+};
+
+const setMailFetchImpl = (fn) => {
+  customMailFetchImpl = typeof fn === "function" ? fn : null;
 };
 
 const defaultVerifyGoogleToken = async (idToken, clientId) => {
@@ -40,24 +49,166 @@ const defaultVerifyGoogleToken = async (idToken, clientId) => {
   return ticket.getPayload();
 };
 
-const defaultSendMail = async (mailOptions) => {
-  const { GMAIL_USER, GMAIL_APP_PASSWORD } = getEnv();
-  if (!GMAIL_USER || !GMAIL_APP_PASSWORD) {
-    throw new Error("SMTP email transport is not configured");
+const parseSenderAddress = (rawSender, fallbackEmail = "") => {
+  const sanitize = (str) => String(str || "").replace(/[\r\n]/g, "").trim();
+  const candidate = sanitize(rawSender) || sanitize(fallbackEmail);
+  if (!candidate) {
+    return null;
   }
 
-  const transporter = nodemailer.createTransport({
-    service: "gmail",
-    auth: {
+  const angleMatch = candidate.match(/^([^<]+)<([^>]+)>$/);
+  if (angleMatch) {
+    const name = sanitize(angleMatch[1]).replace(/^["']|["']$/g, "").trim();
+    const email = sanitize(angleMatch[2]);
+    if (!SIMPLE_EMAIL_REGEX.test(email)) {
+      return null;
+    }
+    return { name: name || DEFAULT_MAIL_FROM_NAME, email };
+  }
+
+  if (!SIMPLE_EMAIL_REGEX.test(candidate)) {
+    return null;
+  }
+  return { name: DEFAULT_MAIL_FROM_NAME, email: candidate };
+};
+
+const getMailTransportConfig = (env = getEnv()) => {
+  const { BREVO_API_KEY, RESEND_API_KEY, MAIL_FROM, GMAIL_USER, GMAIL_APP_PASSWORD } =
+    env;
+
+  if (BREVO_API_KEY) {
+    const sender = parseSenderAddress(MAIL_FROM, GMAIL_USER);
+    if (!sender) {
+      return { mode: "unconfigured", reason: "MISSING_BREVO_SENDER" };
+    }
+    return { mode: "brevo", apiKey: BREVO_API_KEY, sender };
+  }
+
+  if (RESEND_API_KEY) {
+    const sender = parseSenderAddress(MAIL_FROM, DEFAULT_RESEND_FROM);
+    if (!sender) {
+      return { mode: "unconfigured", reason: "INVALID_RESEND_SENDER" };
+    }
+    return { mode: "resend", apiKey: RESEND_API_KEY, sender };
+  }
+
+  if (GMAIL_USER && GMAIL_APP_PASSWORD) {
+    const sender = parseSenderAddress(GMAIL_USER);
+    if (!sender) {
+      return { mode: "unconfigured", reason: "INVALID_GMAIL_USER" };
+    }
+    return {
+      mode: "smtp",
       user: GMAIL_USER,
       pass: GMAIL_APP_PASSWORD,
+      sender,
+    };
+  }
+
+  return { mode: "unconfigured", reason: "NO_TRANSPORT" };
+};
+
+const readTruncatedBody = async (response) => {
+  try {
+    const text = await response.text();
+    return text.replace(/\s+/g, " ").trim().slice(0, 300);
+  } catch {
+    return "";
+  }
+};
+
+const sendViaBrevo = async (config, mailOptions) => {
+  const fetchFn = customMailFetchImpl || globalThis.fetch;
+  const response = await fetchFn("https://api.brevo.com/v3/smtp/email", {
+    method: "POST",
+    headers: {
+      accept: "application/json",
+      "content-type": "application/json",
+      "api-key": config.apiKey,
     },
+    body: JSON.stringify({
+      sender: { name: config.sender.name, email: config.sender.email },
+      to: [{ email: mailOptions.to }],
+      subject: mailOptions.subject,
+      htmlContent: mailOptions.html,
+      textContent: mailOptions.text,
+    }),
+    signal: AbortSignal.timeout(MAIL_TIMEOUT_MS),
   });
 
-  return transporter.sendMail({
-    ...mailOptions,
-    from: mailOptions.from || `"VaultX" <${GMAIL_USER}>`,
+  if (!response || !response.ok) {
+    const status = response ? response.status : 0;
+    const body = response ? await readTruncatedBody(response) : "";
+    const err = new Error(
+      `Brevo API error (${status})${body ? `: ${body}` : ""}`
+    );
+    err.status = status;
+    throw err;
+  }
+
+  return response;
+};
+
+const sendViaResend = async (config, mailOptions) => {
+  const fetchFn = customMailFetchImpl || globalThis.fetch;
+  const fromHeader = `${config.sender.name} <${config.sender.email}>`;
+  const response = await fetchFn("https://api.resend.com/emails", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${config.apiKey}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      from: fromHeader,
+      to: [mailOptions.to],
+      subject: mailOptions.subject,
+      html: mailOptions.html,
+      text: mailOptions.text,
+    }),
+    signal: AbortSignal.timeout(MAIL_TIMEOUT_MS),
   });
+
+  if (!response || !response.ok) {
+    const status = response ? response.status : 0;
+    const body = response ? await readTruncatedBody(response) : "";
+    const err = new Error(
+      `Resend API error (${status})${body ? `: ${body}` : ""}`
+    );
+    err.status = status;
+    throw err;
+  }
+
+  return response;
+};
+
+const defaultSendMail = async (mailOptions, config = getMailTransportConfig()) => {
+  if (config.mode === "brevo") {
+    return sendViaBrevo(config, mailOptions);
+  }
+
+  if (config.mode === "resend") {
+    return sendViaResend(config, mailOptions);
+  }
+
+  if (config.mode === "smtp") {
+    const transporter = nodemailer.createTransport({
+      service: "gmail",
+      auth: {
+        user: config.user,
+        pass: config.pass,
+      },
+      connectionTimeout: MAIL_TIMEOUT_MS,
+      greetingTimeout: MAIL_TIMEOUT_MS,
+      socketTimeout: MAIL_TIMEOUT_MS,
+    });
+
+    return transporter.sendMail({
+      ...mailOptions,
+      from: mailOptions.from || `"${config.sender.name}" <${config.sender.email}>`,
+    });
+  }
+
+  throw new Error(`Email transport is not configured (${config.reason})`);
 };
 
 const escapeHtml = (value) =>
@@ -166,14 +317,14 @@ const signup = async ({
 
   const existingUser = await users.findOne(
     { email: normalizedEmail },
-    { projection: { _id: 1 } }
+    { projection: { _id: 1, provider: 1 } }
   );
   if (existingUser) {
-    throw new AppError(
-      409,
-      "EMAIL_EXISTS",
-      "An account with this email already exists"
-    );
+    const message =
+      existingUser.provider === "google"
+        ? "This email is already registered with Google Sign-In. Please use Continue with Google."
+        : "An account with this email already exists";
+    throw new AppError(409, "EMAIL_EXISTS", message);
   }
 
   const passwordHash = await hashAuthVerifier(authHash);
@@ -487,6 +638,20 @@ const logout = async ({ accessToken, refreshToken } = {}) => {
 };
 
 const forgotPassword = async (email, options = {}) => {
+  const env = getEnv();
+  const hasInjectedSender = Boolean(options.sendMail || customMailSender);
+  const transportConfig = hasInjectedSender
+    ? { mode: "custom", sender: parseSenderAddress(env.MAIL_FROM, env.GMAIL_USER) }
+    : getMailTransportConfig(env);
+
+  if (!hasInjectedSender && transportConfig.mode === "unconfigured") {
+    const message =
+      transportConfig.reason === "MISSING_BREVO_SENDER"
+        ? "Password reset email sender address is not configured on this server."
+        : "Password reset email is not configured on this server. Please contact the administrator.";
+    throw new AppError(503, "EMAIL_NOT_CONFIGURED", message);
+  }
+
   const normalizedEmail = String(email).trim().toLowerCase();
   const db = await connectDB();
   const users = db.collection("users");
@@ -520,7 +685,7 @@ const forgotPassword = async (email, options = {}) => {
     }
   );
 
-  const { FRONTEND_URL, GMAIL_USER, NODE_ENV } = getEnv();
+  const { FRONTEND_URL, NODE_ENV } = env;
   const frontendBase = String(FRONTEND_URL || "").replace(/\/+$/, "");
   const resetUrl = `${frontendBase}/reset-password?token=${encodeURIComponent(
     rawToken
@@ -530,8 +695,11 @@ const forgotPassword = async (email, options = {}) => {
   const safeName = escapeHtml(greetingName);
   const safeResetUrl = escapeHtml(resetUrl);
 
+  const fromSender = transportConfig.sender;
   const mailOptions = {
-    ...(GMAIL_USER ? { from: `"VaultX" <${GMAIL_USER}>` } : {}),
+    ...(fromSender
+      ? { from: `"${fromSender.name}" <${fromSender.email}>` }
+      : {}),
     to: normalizedEmail,
     subject: "Reset your VaultX master password",
     text: [
@@ -559,7 +727,10 @@ const forgotPassword = async (email, options = {}) => {
     ].join("\n"),
   };
 
-  const sendMail = options.sendMail || customMailSender || defaultSendMail;
+  const sendMail =
+    options.sendMail ||
+    customMailSender ||
+    ((opts) => defaultSendMail(opts, transportConfig));
 
   try {
     await sendMail(mailOptions);
@@ -575,10 +746,15 @@ const forgotPassword = async (email, options = {}) => {
       }
     );
     if (NODE_ENV !== "test") {
-      console.error(
-        "Failed to send password reset email:",
-        err && err.message ? err.message : "Unknown error"
-      );
+      console.error("Failed to send password reset email:", {
+        transport: transportConfig.mode,
+        message: err && err.message ? err.message : "Unknown error",
+        ...(err && err.code ? { code: err.code } : {}),
+        ...(err && err.responseCode ? { responseCode: err.responseCode } : {}),
+        ...(err && err.status ? { status: err.status } : {}),
+        ...(err && err.command ? { command: err.command } : {}),
+        ...(err && err.syscall ? { syscall: err.syscall } : {}),
+      });
     }
     return { msg: GENERIC_FORGOT_PASSWORD_MSG };
   }
@@ -620,6 +796,7 @@ const resetPassword = async ({
       },
       $inc: { tokenVersion: 1 },
       $unset: {
+        password: "",
         resetTokenHash: "",
         resetExpires: "",
         resetRequestedAt: "",
@@ -651,6 +828,8 @@ module.exports = {
   RESET_COOLDOWN_MS,
   setGoogleVerifier,
   setMailSender,
+  setMailFetchImpl,
+  getMailTransportConfig,
   serializeUser,
   getRefreshCookieOptions,
   getClearRefreshCookieOptions,

@@ -113,8 +113,11 @@ Copy the example templates before running locally and never commit `.env` files.
 | `ALLOWED_ORIGINS` | No | Comma-separated CORS allowlist (merged with `FRONTEND_URL`). |
 | `COOKIE_SAMESITE` | No | Session cookie `SameSite` policy (`lax` for local/same-site, `none` for cross-site HTTPS). |
 | `GOOGLE_CLIENT_ID` | No | Google OAuth 2.0 Web Client ID (must match `VITE_GOOGLE_CLIENT_ID`). |
-| `GMAIL_USER` | No | Gmail address for sending password reset emails. |
-| `GMAIL_APP_PASSWORD` | No | Google App Password for SMTP email delivery. |
+| `BREVO_API_KEY` | No | Brevo HTTP API key for password reset emails over HTTPS port 443 (recommended for Render Free; uses `MAIL_FROM` or `GMAIL_USER` as verified sender). |
+| `RESEND_API_KEY` | No | Resend HTTP API key for password reset emails over HTTPS port 443 (`onboarding@resend.dev` default only sends to your own Resend account email until a domain is verified). |
+| `MAIL_FROM` | No | Sender address for Brevo/Resend (e.g., `VaultX <you@example.com>`). |
+| `GMAIL_USER` | No | Gmail address for SMTP fallback (or Brevo sender fallback when `MAIL_FROM` is unset). |
+| `GMAIL_APP_PASSWORD` | No | Google App Password for Gmail SMTP fallback (local dev / paid hosts — Render Free blocks SMTP ports 25/465/587). |
 
 Generate strong random secrets for `JWT_SECRET` and `SALT_PEPPER`:
 
@@ -164,7 +167,7 @@ npm test
 # Build frontend production bundle
 npm run build
 
-# Run backend API & security tests (Node test runner + Supertest — 24 tests)
+# Run backend API & security tests (Node test runner + Supertest — 30 tests)
 cd backend && npm test
 ```
 

@@ -80,6 +80,9 @@ const getEnv = () => {
 
   const GMAIL_USER = (process.env.GMAIL_USER || "").trim();
   const GMAIL_APP_PASSWORD = (process.env.GMAIL_APP_PASSWORD || "").trim();
+  const BREVO_API_KEY = (process.env.BREVO_API_KEY || "").trim();
+  const RESEND_API_KEY = (process.env.RESEND_API_KEY || "").trim();
+  const MAIL_FROM = (process.env.MAIL_FROM || "").trim();
 
   return {
     NODE_ENV,
@@ -96,6 +99,9 @@ const getEnv = () => {
     COOKIE_SECURE,
     GMAIL_USER,
     GMAIL_APP_PASSWORD,
+    BREVO_API_KEY,
+    RESEND_API_KEY,
+    MAIL_FROM,
   };
 };
 
@@ -125,6 +131,27 @@ const validateEnv = () => {
 
   if (!VALID_SAMESITE_VALUES.has(env.COOKIE_SAMESITE)) {
     throw new Error('COOKIE_SAMESITE must be one of "lax", "strict", or "none"');
+  }
+
+  if (env.NODE_ENV !== "test") {
+    const hasBrevo = Boolean(env.BREVO_API_KEY);
+    const hasBrevoSender = Boolean(env.MAIL_FROM || env.GMAIL_USER);
+    const hasResend = Boolean(env.RESEND_API_KEY);
+    const hasGmailSmtp = Boolean(env.GMAIL_USER && env.GMAIL_APP_PASSWORD);
+
+    if (hasBrevo && !hasBrevoSender) {
+      console.warn(
+        "[env] Warning: BREVO_API_KEY is set, but MAIL_FROM (or GMAIL_USER) is empty; password reset emails will fail until a verified sender address is configured."
+      );
+    } else if (!hasBrevo && !hasResend && !hasGmailSmtp) {
+      console.warn(
+        "[env] Warning: No email provider configured (set BREVO_API_KEY + MAIL_FROM, RESEND_API_KEY, or GMAIL_USER + GMAIL_APP_PASSWORD). Password reset requests will return 503."
+      );
+    } else if (env.IS_PROD && !hasBrevo && !hasResend && hasGmailSmtp) {
+      console.warn(
+        "[env] Warning: Using Gmail SMTP in production. Hosting free tiers (including Render Free) block outbound SMTP ports 25/465/587; prefer BREVO_API_KEY or RESEND_API_KEY (HTTPS port 443)."
+      );
+    }
   }
 
   return env;
